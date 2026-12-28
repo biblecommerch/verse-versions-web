@@ -1,57 +1,66 @@
 /* ==========================================================================
-   MEL'S GOODS SHARED STYLESHEET (style.css)
-   Matches Fourthwall Oasis settings:
-   - Primary #816474, background #ffffff, text #222222
-   - Fonts: Poppins (headings), Halant (body & buttons), Caveat (accent)
-   - Buttons: filled rectangle, 0px outline, 4px corners
+   COLORS & FONTS — CHANGE YOUR MAIN THEME SETTINGS HERE
    ========================================================================== */
-
-/* === 1. BRAND TOKENS ===
-   Edit colors, fonts, scales, and corner radii here once to update the app. */
 :root {
-  --bg: #ffffff;                                  /* Main page background */
-  --surface: #ffffff;                             /* Card and panel fill */
-  --surface-soft: #f7f5f6;                        /* Soft tint for chips, bars, and saved cards */
-  --ink: #222222;                                  /* Primary text color */
-  --muted: #5c575a;                               /* Secondary labels, references, and status lines */
-  --brand: #816474;                               /* Primary brand color (buttons, active chips, titles) */
-  --brand-hover: #6c5260;                         /* Darker hover state for primary buttons */
-  --brand-ink: #ffffff;                           /* Text color on top of primary brand fills */
-  --brand-tint: rgba(129, 100, 116, 0.14);          /* Soft brand wash for focus rings and hovers */
-  --border: #e3dde1;                              /* Light divider and card border color */
+  /* Page and card backgrounds */
+  --bg: #f6f4f2;                  /* Main page background */
+  --surface: #ffffff;             /* Card and input box background */
+  --surface-2: #faf8f6;           /* Soft tint for secondary areas */
 
-  --font-heading: "Poppins", system-ui, sans-serif; /* Heading font */
-  --font-body: "Halant", Georgia, serif;            /* Body, input, and button font */
-  --font-accent: "Caveat", cursive;                 /* Accent font for taglines and verse refs */
+  /* Text colors */
+  --ink: #1f2328;                 /* Main dark text */
+  --muted: #5c636a;               /* Lighter labels and captions */
+  --border: #e2dcd6;              /* Thin borders around cards and boxes */
 
-  --heading-scale: 0.9;                           /* Matches 90% heading scale */
-  --body-scale: 1;                                /* Matches 100% body scale */
-  --accent-scale: 1.44;                           /* Matches 144% accent scale */
+  /* Brand colors (purple buttons and highlights) */
+  --brand: #816474;               /* Main button color */
+  --brand-hover: #6d5261;         /* Button color when you hover over it */
+  --brand-tint: #f3edf1;          /* Soft purple highlight */
+  --brand-ink: #ffffff;           /* Text color inside purple buttons */
 
-  --radius-card: 8px;                             /* Panel and verse card corner rounding */
-  --radius-btn: 4px;                              /* Matches 4px button and input corners */
-  --shadow-card: 0 2px 12px rgba(34, 34, 34, 0.05); /* Subtle elevation shadow on panels */
+  /* Corner roundness and shadows */
+  --radius-card: 12px;            /* Card corner roundness */
+  --radius-btn: 6px;              /* Button and input corner roundness */
+  --radius-pill: 999px;           /* Rounded tag pills */
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+
+  /* Fonts (loaded from Google Fonts in index.html) */
+  --font-heading: "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-accent: "Caveat", cursive;
+
+  /* Size multipliers (raise or lower to scale everything together) */
+  --heading-scale: 1;
+  --body-scale: 1;
+  --accent-scale: 1;
 }
 
-/* Include padding and borders inside width/height to prevent overflow */
-*, *::before, *::after { box-sizing: border-box; }
-/* === END BRAND TOKENS === */
+/* ==========================================================================
+   BASE PAGE — OUTER WRAPPER AND BASIC RESET
+   ========================================================================== */
+* {
+  box-sizing: border-box;         /* Keeps padding inside each box width */
+}
 
-/* === 2. PAGE & HEADER ===
-   Sets outer spacing, base typography, centered container, and header divider. */
-body {
+html, body {
   margin: 0;
-  padding: 24px 16px 48px;
+  padding: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: calc(18px * var(--body-scale));
+  font-size: calc(16px * var(--body-scale));
   line-height: 1.55;
 }
 
-/* Caps width so long lines stay easy to read */
-.wrap { max-width: 980px; margin: 0 auto; }
+.wrap {
+  max-width: 1080px;              /* Max width of the whole app */
+  margin: 0 auto;                 /* Centers the app on wide screens */
+  padding: 24px 18px 56px;
+}
 
+/* ==========================================================================
+   HEADER — MAIN TITLE AND SUBTITLE
+   ========================================================================== */
 header {
   text-align: center;
   margin-bottom: 24px;
@@ -59,26 +68,27 @@ header {
   border-bottom: 1px solid var(--border);
 }
 
-/* Scales heading size smoothly across screens */
 header h1 {
   margin: 0 0 6px;
   font-family: var(--font-heading);
   font-size: calc(clamp(1.8rem, 3.5vw, 2.4rem) * var(--heading-scale));
   font-weight: 600;
+  line-height: 1.2;
 }
 
-/* Accent subtitle under the main title */
 header p {
-  margin: 0;
+  margin: 0 auto;
+  max-width: 46ch;
   color: var(--muted);
   font-family: var(--font-accent);
-  font-size: calc(1.15rem * var(--accent-scale) * 0.72);
-  line-height: 1.25;
+  font-size: calc(1.3rem * var(--accent-scale));
+  line-height: 1.3;
+  text-wrap: balance;             /* Balances lines so the last line is not a tiny orphan */
 }
-/* === END PAGE & HEADER === */
 
-/* === 3. PANELS, INPUTS & BUTTONS ===
-   Styles section cards, form rows, text inputs, primary buttons, and secondary buttons. */
+/* ==========================================================================
+   PANELS & INPUTS — CARDS, TEXT BOXES, AND CHECKBOXES
+   ========================================================================== */
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -91,14 +101,21 @@ header p {
 .panel h2 {
   margin: 0 0 12px;
   font-family: var(--font-heading);
-  font-size: calc(1.3rem * var(--heading-scale));
+  font-size: calc(1.25rem * var(--heading-scale));
   font-weight: 600;
 }
 
-/* Wraps inputs and buttons into a responsive row */
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
 
-input[type="text"], input[type="email"], textarea {
+input[type="text"],
+input[type="email"],
+textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -109,190 +126,126 @@ input[type="text"], input[type="email"], textarea {
   font-size: calc(1rem * var(--body-scale));
 }
 
-/* Lets inputs stretch beside a button without shrinking too small */
-.row > input[type="text"], .row > input[type="email"] { flex: 1 1 240px; }
+.row > input[type="text"],
+.row > input[type="email"] {
+  flex: 1 1 240px;                /* Lets inputs stretch next to buttons */
+}
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
   outline: 2px solid var(--brand-tint);
   border-color: var(--brand);
 }
 
-/* Primary action button */
+/* ==========================================================================
+   BUTTONS — CHANGE SIZE, TEXT, AND PADDING HERE
+   ========================================================================== */
 button {
-  background: var(--brand);
-  color: var(--brand-ink);
-  border: 0;
-  border-radius: var(--radius-btn);
-  padding: 10px 18px;
-  font-family: var(--font-body);
-  font-size: calc(0.95rem * var(--body-scale));
-  font-weight: 600;
-  cursor: pointer;
+  background: var(--brand);        /* Fill color (purple from your theme) */
+  color: var(--brand-ink);         /* Text color on the button (white) */
+  border: 0;                       /* No outline around the button */
+  border-radius: var(--radius-btn); /* Corner roundness */
+  padding: 8px 14px;               /* Space inside: 8px top/bottom, 14px left/right */
+  font-family: var(--font-heading); /* Clean UI font for button labels */
+  font-size: 0.85rem;              /* Label size (raise or lower to match your site) */
+  font-weight: 500;                /* Medium weight so it is not too heavy */
+  line-height: 1.2;                /* Tighter vertical fit */
+  cursor: pointer;                 /* Shows a hand icon on hover */
 }
 
-button:hover { background: var(--brand-hover); }
+button:hover {
+  background: var(--brand-hover);
+}
 
-/* Secondary/utility button for snapshots, list toggles, and deletes */
 button.btn-secondary {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--ink);
   border: 1px solid var(--border);
 }
 
 button.btn-secondary:hover {
-  background: var(--surface-soft);
-  border-color: var(--brand);
-  color: var(--brand);
-}
-/* === END PANELS, INPUTS & BUTTONS === */
-
-/* === 4. VERSE GRID & MOVE BAR ===
-   Keeps translation checkboxes wrapped, locks a 2-column card grid on all sizes,
-   and arranges card move arrows in a 2-column grid. */
-.checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin: 14px 0 4px;
-  font-family: var(--font-body);
-  font-size: calc(0.95rem * var(--body-scale));
-  font-weight: 600;
+  background: var(--brand-tint);
 }
 
-.checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-
-/* minmax(0, 1fr) stops long verse text from pushing the grid wider than mobile */
+/* ==========================================================================
+   VERSE GRID & CARDS — TRANSLATION BOXES
+   ========================================================================== */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  gap: 14px;
+  margin-top: 14px;
 }
 
-.verse-card {
-  min-width: 0;
+.card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
 }
 
-.verse-card-title {
+.card-title {
   font-family: var(--font-heading);
-  font-size: calc(0.95rem * var(--heading-scale));
+  font-size: 0.9rem;
   font-weight: 600;
-  color: var(--brand);
-}
-
-.verse-card-text {
-  margin: 6px 0 0;
-  font-family: var(--font-body);
-  font-style: italic;
-  overflow-wrap: anywhere;
-}
-
-.verse-card-ref {
-  font-family: var(--font-accent);
-  font-size: calc(1.05rem * var(--accent-scale) * 0.72);
   color: var(--muted);
+  margin-bottom: 8px;
 }
 
-/* Keeps move arrows grouped in two columns instead of one long strip */
-.move-bar {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.move-btn {
-  background: var(--surface-soft);
-  color: var(--ink);
-  border: 0;
-  border-radius: var(--radius-btn);
-  padding: 6px 8px;
+.card-text {
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  text-align: center;
+  font-size: calc(1rem * var(--body-scale));
+  margin: 0 0 10px;
 }
 
-.move-btn:hover { background: var(--brand-tint); color: var(--brand); }
-/* === END VERSE GRID & MOVE BAR === */
-
-/* === 5. CHIPS, SNAPSHOTS & FOOTER ===
-   Styles theme chips, removable tag bubbles, saved snapshot cards, footer links,
-   and compact spacing for small screens. */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
-
-.chip {
-  background: var(--surface-soft);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 13px;
-  font-family: var(--font-body);
-  font-size: calc(0.88rem * var(--body-scale));
-  font-weight: 600;
-}
-
-.chip:hover { background: var(--brand-tint); border-color: var(--brand); }
-.chip.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-
-/* Inline × button inside custom tag bubbles */
-.chip-remove {
-  margin-left: 6px;
-  padding: 0 4px;
-  background: transparent;
-  color: inherit;
-  font-weight: 700;
-}
-
-.saved-card {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 12px 14px;
-  margin-top: 10px;
-}
-
-.status {
-  font-family: var(--font-body);
-  font-size: calc(0.9rem * var(--body-scale));
-  color: var(--muted);
+/* ==========================================================================
+   TAGS, CHIPS & FOOTER — SMALL LABELS AND BOTTOM LINKS
+   ========================================================================== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
 }
 
+.chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+}
+
 footer {
+  margin-top: 28px;
   text-align: center;
-  margin-top: 18px;
-  font-family: var(--font-body);
-  font-size: calc(0.9rem * var(--body-scale));
+  font-size: 0.88rem;
   color: var(--muted);
 }
 
-footer a { color: var(--brand); font-weight: 600; text-decoration: none; }
-footer a:hover { text-decoration: underline; }
-
-/* Tightens padding and text sizes on narrow screens while keeping 2 columns */
-@media (max-width: 480px) {
-  .panel { padding: 14px; }
-  .verse-card { padding: 10px; }
-  .verse-card-title { font-size: calc(0.85rem * var(--heading-scale)); }
-  .verse-card-text { font-size: calc(0.88rem * var(--body-scale)); line-height: 1.45; }
-}
-/* === END CHIPS, SNAPSHOTS & FOOTER === */
-
-/* Makes the mobile subtitle larger and more even across the row */
+/* ==========================================================================
+   MOBILE TWEAKS — PHONES AND SMALL SCREENS
+   ========================================================================== */
 @media (max-width: 600px) {
+  .wrap {
+    padding: 16px 12px 44px;
+  }
+
   header p {
-    font-size: 1.15rem;
+    font-size: 1.25rem;            /* Bigger on phones so it does not look tiny */
     line-height: 1.35;
     max-width: none;
     text-wrap: balance;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;    /* Stacks verse cards in one column on phones */
+  }
+
+  button {
+    padding: 8px 12px;
+    font-size: 0.82rem;
   }
 }
