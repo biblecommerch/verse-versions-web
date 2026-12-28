@@ -144,31 +144,27 @@ label,
   color: var(--muted);
 }
 
-/* Centers the translation checkbox group */
+/* Keeps all 6 translation checkboxes (KJV, ASV, BSB, YLT, BBE, DRC) in one row */
 .checks,
 #translationChecks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px 14px;
+  display: grid;                                    /* Switches from wrapping flex to a strict grid */
+  grid-template-columns: repeat(6, minmax(0, 1fr));  /* 6 equal columns so nothing drops alone */
+  align-items: center;                              /* Vertically centers each box in its row */
+  justify-items: start;                             /* Left-aligns each item inside its column */
+  gap: 8px;                                         /* Space between columns and rows */
 }
 
-/* Makes checkbox label text as tall as the checkbox itself */
-label:has(> input[type="checkbox"]),
-label:has(input[type="checkbox"]),
-.checkbox-row label,
-.translation-options label,
+/* Keeps each checkbox + label pair on one line and close to the box height */
 .checks label,
 #translationChecks label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 1rem;
-  line-height: 1.15;
-  color: var(--ink);
-  cursor: pointer;
+  display: inline-flex;                             /* Keeps the square and label side by side */
+  align-items: center;                              /* Lines up text vertically with the square */
+  gap: 5px;                                         /* Gap between checkbox square and label text */
+  white-space: nowrap;                              /* Stops labels like DRC from wrapping onto 2 lines */
+  font-size: 0.95rem;                               /* Slightly tighter text so 6 fit cleanly */
+  line-height: 1.15;                                /* Matches label height closely to the box */
+  color: var(--ink);                                /* Main dark text color */
+  cursor: pointer;                                  /* Pointer cursor on hover/tap */
 }
 
 input[type="checkbox"],
