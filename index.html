@@ -3,47 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verse Versions | Mel's Goods</title>
+  <title>Verse Versions | Mel's Bible Apps</title>
   <style>
     :root {
       --bg: #f6f2ea;
       --card: #fffdf9;
       --ink: #1e2421;
+      --muted: #5a635e;
       --accent: #23493d;
+      --accent-hover: #1a372e;
       --border: #ddd5c7;
     }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
       padding: 20px;
+      line-height: 1.5;
     }
     .wrap {
-      max-width: 820px;
+      max-width: 960px;
       margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-style: italic;
     }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
     }
     .row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
       margin-top: 8px;
     }
     input[type="text"], input[type="email"], textarea {
       width: 100%;
-      box-sizing: border-box;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 15px;
       background: #fff;
+      color: var(--ink);
+    }
+    .row > input[type="text"],
+    .row > input[type="email"] {
+      flex: 1 1 240px;
     }
     button {
       background: var(--accent);
@@ -51,21 +78,80 @@
       border: none;
       border-radius: 8px;
       padding: 10px 16px;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
+    }
+    button:hover {
+      background: var(--accent-hover);
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
     .verse-card {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 10px;
+      border-radius: 12px;
+      padding: 16px;
       background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .verse-card-title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+    .verse-card-text {
+      margin: 0;
+      font-size: 0.98rem;
+      font-style: italic;
+    }
+    .verse-card-ref {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .move-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-top: 1px solid #eee7da;
+      padding-top: 10px;
+    }
+    .move-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+    .move-btn:hover {
+      background: #e8e0d2;
     }
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin: 10px 0 12px;
     }
     .chip {
       border: 1px solid var(--border);
@@ -74,32 +160,58 @@
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: 500;
+    }
+    .chip:hover {
+      background: #e8e0d2;
     }
     .chip.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
     }
+    .saved-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      background: #fff;
+    }
     .status {
       font-size: 13px;
-      color: #4b5550;
+      color: var(--muted);
       margin-top: 8px;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="panel">
-      <h1>Verse Versions</h1>
-      <p>Compare translations fast, jot study notes, and save your progress.</p>
+    <header>
+      <h1><em>Verse Versions</em></h1>
+      <p>Compare and study your favorite verse across multiple translations.</p>
+    </header>
 
-      <label for="refInput"><strong>Verse Reference</strong></label>
+    <div class="panel">
+      <h2>⚖️ Look Up a Verse</h2>
+      <label for="refInput"><strong>Enter Verse Reference:</strong></label>
       <div class="row">
         <input id="refInput" type="text" value="John 3:16" placeholder="Example: John 3:16" />
         <button id="lookupBtn" type="button">Look Up</button>
       </div>
 
-      <div class="row" id="translationChecks">
+      <p style="margin: 14px 0 4px;"><strong>Select which translations to display:</strong></p>
+      <div class="checks" id="translationChecks">
         <label><input type="checkbox" value="KJV" checked /> KJV</label>
         <label><input type="checkbox" value="ASV" checked /> ASV</label>
         <label><input type="checkbox" value="BSB" checked /> BSB</label>
@@ -108,36 +220,59 @@
         <label><input type="checkbox" value="DRC" /> DRC</label>
       </div>
 
-      <div id="results"></div>
+      <div class="grid" id="results"></div>
     </div>
 
     <div class="panel">
-      <h2>Personal Study Notes</h2>
+      <h2>📝 Personal Study Notes</h2>
+      <p style="margin: 0 0 8px;">Jot down your thoughts and takeaways for <strong id="noteRefLabel">John 3:16</strong>:</p>
       <textarea id="noteInput" rows="4" placeholder="Type your personal insights or observations here..."></textarea>
+
+      <p style="margin: 14px 0 4px;"><strong>Tag Note Theme:</strong></p>
       <div class="chips" id="themeChips"></div>
+
+      <label for="customTagInput"><strong>Add a tag name:</strong></label>
       <div class="row">
-        <input id="customTagInput" type="text" placeholder="Add a tag name" />
+        <input id="customTagInput" type="text" placeholder="Type a tag name and press Enter or click Add Tag" />
         <button id="addTagBtn" type="button">Add Tag</button>
       </div>
       <div class="status" id="tagList">Tags: none yet</div>
     </div>
 
     <div class="panel">
-      <div class="row">
+      <div class="row" style="margin-top: 0;">
         <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
       </div>
       <div id="savedOutput"></div>
 
-      <p class="status">Enter your email to save a snapshot and stay updated on new features and sales.</p>
+      <p class="status" style="margin-top: 16px;">
+        Don't lose your work. Enter your email below to retrieve your progress every time you visit. Plus stay updated on new features, sales and discounts!
+      </p>
       <div class="row">
         <input id="emailInput" type="email" placeholder="you@example.com" />
         <button id="saveEmailBtn" type="button">Save &amp; Stay Updated</button>
       </div>
       <div class="status" id="saveStatus">Ready. Local auto-save is active.</div>
     </div>
+
+    <footer>
+      <a href="#privacy" id="privacyLink">🔒 Privacy Policy</a>
+      <div id="privacyText" style="display:none; margin-top:8px;">
+        Your notes and layouts save locally in your browser. When Firebase is connected, saved snapshots and emails are used only to restore your study notes and send requested updates.
+      </div>
+    </footer>
   </div>
 
   <script>
+    const TRANSLATION_NAMES = {
+      KJV: "King James Version (KJV)",
+      ASV: "American Standard Version (ASV)",
+      BSB: "Berean Standard Bible (BSB)",
+      YLT: "Young's Literal Translation (YLT)",
+      BBE: "Bible in Basic English (BBE)",
+      DRC: "Douay-Rheims Catholic Bible (DRC)"
+    };
+
     const THEMES = [
       "Faith", "Grace", "Mercy", "Salvation", "Love", "Prayer", "Righteousness",
       "Truth", "Glory", "Wisdom", "Guidance", "Patience", "Humility", "Discernment",
@@ -146,6 +281,7 @@
     ];
 
     const state = {
+      order: ["KJV", "ASV", "BSB"],
       selectedThemes: new Set(),
       customTags: [],
       savedItems: []
@@ -160,7 +296,12 @@
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '"') {
-          inQuotes = !inQuotes;
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
         } else if (ch === "," && !inQuotes) {
           out.push(cur.trim());
           cur = "";
@@ -172,6 +313,10 @@
       return out;
     }
 
+    function normalizeRef(ref) {
+      return ref.toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
     async function loadTranslation(code) {
       if (bibleCache[code]) return bibleCache[code];
       const res = await fetch(`./${code}.csv`);
@@ -179,38 +324,105 @@
       const text = await res.text();
       const map = {};
       const lines = text.split(/\r?\n/);
+
       for (let i = 1; i < lines.length; i++) {
-        if (!lines[i].trim()) continue;
-        const cols = parseCsvLine(lines[i]);
-        const ref = (cols[0] || "").toLowerCase();
-        const verseText = cols.slice(1).join(",").replace(/^"|"$/g, "");
-        if (ref) map[ref] = verseText;
+        const line = lines[i].trim();
+        if (!line) continue;
+        const cols = parseCsvLine(line);
+        if (cols.length < 2) continue;
+
+        let ref = "";
+        let verseText = "";
+
+        if (cols.length >= 4 && !isNaN(parseInt(cols[1], 10)) && !isNaN(parseInt(cols[2], 10))) {
+          // Format: Book, Chapter, Verse, Text
+          ref = normalizeRef(`${cols[0]} ${cols[1]}:${cols[2]}`);
+          verseText = cols.slice(3).join(", ");
+        } else if (cols.length >= 5 && !isNaN(parseInt(cols[2], 10)) && !isNaN(parseInt(cols[3], 10))) {
+          // Format: ID/BookNum, Book, Chapter, Verse, Text
+          ref = normalizeRef(`${cols[1]} ${cols[2]}:${cols[3]}`);
+          verseText = cols.slice(4).join(", ");
+        } else {
+          // Format: Reference, Text
+          ref = normalizeRef(cols[0]);
+          verseText = cols.slice(1).join(", ");
+        }
+
+        if (ref && verseText) {
+          map[ref] = verseText.replace(/^"|"$/g, "");
+        }
       }
+
       bibleCache[code] = map;
       return map;
     }
 
-    function getCheckedTranslations() {
-      return [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
+    function syncOrderWithChecks() {
+      const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
+      state.order = state.order.filter(code => checked.includes(code));
+      checked.forEach(code => {
+        if (!state.order.includes(code)) state.order.push(code);
+      });
+    }
+
+    function moveCard(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.order.length) return;
+      const temp = state.order[index];
+      state.order[index] = state.order[target];
+      state.order[target] = temp;
+      renderVerses();
     }
 
     async function renderVerses() {
-      const ref = document.getElementById("refInput").value.trim();
-      const key = ref.toLowerCase();
-      const codes = getCheckedTranslations();
+      syncOrderWithChecks();
+      const ref = document.getElementById("refInput").value.trim() || "John 3:16";
+      document.getElementById("noteRefLabel").textContent = ref;
+      const key = normalizeRef(ref);
       const resultsEl = document.getElementById("results");
-      resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
 
+      if (!state.order.length) {
+        resultsEl.innerHTML = "<p class='status'>Check at least one translation above.</p>";
+        saveLocal();
+        return;
+      }
+
+      resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
       const cards = [];
-      for (const code of codes) {
+
+      for (let i = 0; i < state.order.length; i++) {
+        const code = state.order[i];
+        let body = "";
         try {
           const map = await loadTranslation(code);
-          const text = map[key] || "Verse not found in this CSV format yet.";
-          cards.push(`<div class="verse-card"><strong>${code}</strong><p>${text}</p></div>`);
+          const found = map[key];
+          body = found
+            ? `"${found}"`
+            : "Verse not found. Check the spelling (example: John 3:16).";
         } catch (err) {
-          cards.push(`<div class="verse-card"><strong>${code}</strong><p>${err.message}</p></div>`);
+          body = err.message;
         }
+
+        const canPrev = i > 0;
+        const canNext = i < state.order.length - 1;
+
+        cards.push(`
+          <div class="verse-card">
+            <div>
+              <div class="verse-card-title">${TRANSLATION_NAMES[code] || code}</div>
+              <p class="verse-card-text">${body}</p>
+              <div class="verse-card-ref">— ${ref}</div>
+            </div>
+            <div class="move-bar">
+              ${canPrev ? `<button class="move-btn" type="button" onclick="moveCard(${i}, -1)" title="Move left/up">◀</button>` : ""}
+              ${canNext ? `<button class="move-btn" type="button" onclick="moveCard(${i}, 1)" title="Move right/down">▶</button>` : ""}
+              ${canPrev ? `<button class="move-btn" type="button" onclick="moveCard(${i}, -1)" title="Move up">▲</button>` : ""}
+              ${canNext ? `<button class="move-btn" type="button" onclick="moveCard(${i}, 1)" title="Move down">▼</button>` : ""}
+            </div>
+          </div>
+        `);
       }
+
       resultsEl.innerHTML = cards.join("");
       saveLocal();
     }
@@ -242,7 +454,7 @@
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
-        translations: getCheckedTranslations(),
+        order: state.order,
         note: document.getElementById("noteInput").value,
         themes: [...state.selectedThemes],
         customTags: state.customTags,
@@ -263,20 +475,24 @@
         if (Array.isArray(data.themes)) state.selectedThemes = new Set(data.themes);
         if (Array.isArray(data.customTags)) state.customTags = data.customTags;
         if (Array.isArray(data.savedItems)) state.savedItems = data.savedItems;
-        if (Array.isArray(data.translations)) {
+        if (Array.isArray(data.order) && data.order.length) {
+          state.order = data.order;
           document.querySelectorAll("#translationChecks input").forEach(cb => {
-            cb.checked = data.translations.includes(cb.value);
+            cb.checked = state.order.includes(cb.value);
           });
         }
       } catch (_) {}
     }
 
     document.getElementById("lookupBtn").onclick = renderVerses;
+    document.getElementById("refInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") renderVerses();
+    });
     document.getElementById("translationChecks").onchange = renderVerses;
     document.getElementById("noteInput").oninput = saveLocal;
     document.getElementById("emailInput").oninput = saveLocal;
 
-    document.getElementById("addTagBtn").onclick = () => {
+    function addCustomTag() {
       const input = document.getElementById("customTagInput");
       const val = input.value.trim();
       if (val && !state.customTags.includes(val)) {
@@ -285,18 +501,23 @@
         renderTags();
         saveLocal();
       }
-    };
+    }
+
+    document.getElementById("addTagBtn").onclick = addCustomTag;
+    document.getElementById("customTagInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") addCustomTag();
+    });
 
     document.getElementById("listSavedBtn").onclick = () => {
       const out = document.getElementById("savedOutput");
       if (!state.savedItems.length) {
-        out.innerHTML = "<div class='verse-card'>No saved snapshots yet. Enter an email and click Save &amp; Stay Updated.</div>";
+        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Enter an email and click Save &amp; Stay Updated.</div>";
         return;
       }
       out.innerHTML = state.savedItems.map(item => `
-        <div class="verse-card">
-          <strong>${item.ref}</strong> (${item.translations.join(", ")})
-          <p>${item.note || "No note"}</p>
+        <div class="saved-card">
+          <strong>${item.ref}</strong> (${(item.translations || []).join(", ")})
+          <p style="margin:6px 0;">${item.note || "No note"}</p>
           <div class="status">Tags: ${(item.tags || []).join(", ") || "none"} · ${item.email || "local"}</div>
         </div>
       `).join("");
@@ -308,17 +529,22 @@
         document.getElementById("saveStatus").textContent = "Please enter a valid email address.";
         return;
       }
-      const entry = {
+      state.savedItems.unshift({
         email,
         ref: document.getElementById("refInput").value.trim(),
-        translations: getCheckedTranslations(),
+        translations: [...state.order],
         note: document.getElementById("noteInput").value.trim(),
         tags: [...state.selectedThemes, ...state.customTags],
         savedAt: new Date().toISOString()
-      };
-      state.savedItems.unshift(entry);
+      });
       saveLocal();
-      document.getElementById("saveStatus").textContent = `Saved locally for ${email}. Ready for Firebase Firestore in Step 2.`;
+      document.getElementById("saveStatus").textContent = `Saved locally for ${email}. Ready to connect Firebase next.`;
+    };
+
+    document.getElementById("privacyLink").onclick = e => {
+      e.preventDefault();
+      const el = document.getElementById("privacyText");
+      el.style.display = el.style.display === "none" ? "block" : "none";
     };
 
     loadLocal();
