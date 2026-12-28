@@ -10,13 +10,13 @@
   /* Text colors */
   --ink: #1f2328;                 /* Main dark text */
   --muted: #5c636a;               /* Lighter labels and captions */
-  --border: #e2dcd6;              /* Thin borders around cards and boxes */
+  --border: #d8d0c8;              /* Visible border around cards and boxes */
 
-  /* Brand colors (purple buttons and highlights) */
-  --brand: #816474;               /* Main button color */
-  --brand-hover: #6d5261;         /* Button color when you hover over it */
+  /* Brand colors (purple buttons, checks, and highlights) */
+  --brand: #816474;               /* Main brand color */
+  --brand-hover: #6d5261;         /* Hover color */
   --brand-tint: #f3edf1;          /* Soft purple highlight */
-  --brand-ink: #ffffff;           /* Text color inside purple buttons */
+  --brand-ink: #ffffff;           /* Text color on purple surfaces */
 
   /* Corner roundness and shadows */
   --radius-card: 12px;            /* Card corner roundness */
@@ -24,12 +24,12 @@
   --radius-pill: 999px;           /* Rounded tag pills */
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
 
-  /* Fonts (loaded from Google Fonts in index.html) */
+  /* Fonts (matches your site theme) */
   --font-heading: "Inter", system-ui, -apple-system, sans-serif;
   --font-body: "Lora", Georgia, serif;
   --font-accent: "Caveat", cursive;
 
-  /* Size multipliers (raise or lower to scale everything together) */
+  /* Size multipliers */
   --heading-scale: 1;
   --body-scale: 1;
   --accent-scale: 1;
@@ -41,7 +41,7 @@
 *,
 *::before,
 *::after {
-  box-sizing: border-box;         /* Keeps padding inside each box width */
+  box-sizing: border-box;
 }
 
 html,
@@ -53,23 +53,23 @@ body {
   font-family: var(--font-body);
   font-size: calc(15px * var(--body-scale));
   line-height: 1.5;
-  overflow-x: hidden;             /* Stops accidental sideways scroll on phones */
+  overflow-x: hidden;
 }
 
 .wrap {
-  max-width: 1080px;              /* Max width of the whole app */
-  margin: 0 auto;                 /* Centers the app on wide screens */
+  max-width: 1080px;
+  margin: 0 auto;
   padding: 24px 18px 56px;
 }
 
 /* ==========================================================================
-   HEADER — MAIN TITLE AND SUBTITLE
+   HEADER — MAIN TITLE AND SUBTITLE (NO LINE UNDER TITLE)
    ========================================================================== */
 header {
   text-align: center;
   margin-bottom: 22px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  border-bottom: none;
 }
 
 header h1 {
@@ -86,9 +86,9 @@ header p {
   max-width: 46ch;
   color: var(--muted);
   font-family: var(--font-accent);
-  font-size: calc(1.3rem * var(--accent-scale));
+  font-size: calc(1.35rem * var(--accent-scale));
   line-height: 1.3;
-  text-wrap: balance;             /* Keeps lines even instead of orphan words */
+  text-wrap: balance;
 }
 
 /* ==========================================================================
@@ -119,7 +119,6 @@ header p {
   margin-top: 8px;
 }
 
-/* Keeps the verse lookup box and button side-by-side */
 .lookup-row,
 .row.lookup-row,
 .row:has(> input[type="text"] + button) {
@@ -134,17 +133,25 @@ label,
 .panel label[for*="translation"],
 .panel p:has(+ .row input[type="checkbox"]) {
   font-family: var(--font-heading);
-  font-size: 0.84rem;              /* Clean, smaller prompt size */
+  font-size: 0.84rem;
   font-weight: 500;
   line-height: 1.35;
   color: var(--muted);
+}
+
+input[type="checkbox"],
+.panel input[type="checkbox"] {
+  accent-color: var(--brand);      /* #816474 when checked */
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
 }
 
 input[type="text"],
 input[type="email"],
 textarea {
   width: 100%;
-  min-width: 0;                   /* Prevents flex items from overflowing */
+  min-width: 0;
   padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-btn);
@@ -175,16 +182,16 @@ textarea:focus {
    BUTTONS — CHANGE SIZE, TEXT, AND PADDING HERE
    ========================================================================== */
 button {
-  background: var(--brand);        /* Fill color (purple from your theme) */
-  color: var(--brand-ink);         /* Text color on the button (white) */
+  background: var(--brand);
+  color: var(--brand-ink);
   border: 0;
   border-radius: var(--radius-btn);
-  padding: 8px 14px;               /* Compact button spacing */
+  padding: 8px 14px;
   font-family: var(--font-heading);
-  font-size: 0.82rem;              /* Consistent UI button label size */
+  font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.15;
-  white-space: nowrap;             /* Keeps button text on one line */
+  white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -205,7 +212,7 @@ button.btn-secondary:hover {
 }
 
 /* ==========================================================================
-   VERSE GRID & CARDS — TRANSLATION BOXES AND SINGLE-ROW ARROWS
+   VERSE GRID & CARDS — OUTLINES, ACCENT REF, AND SINGLE-ROW ARROWS
    ========================================================================== */
 .grid {
   display: grid;
@@ -238,7 +245,20 @@ button.btn-secondary:hover {
   margin: 0 0 10px;
 }
 
-/* Keeps all card reorder controls on one row and equal size */
+/* Brings back the handwritten accent feel on verse citations like — John 3:16 */
+.card-ref,
+.verse-ref,
+.ref,
+.citation,
+cite,
+.card .meta,
+.card footer {
+  font-family: var(--font-accent);
+  font-size: calc(1.25rem * var(--accent-scale));
+  color: var(--muted);
+  line-height: 1.2;
+}
+
 .card-actions,
 .move-controls,
 .arrow-row,
@@ -278,7 +298,7 @@ button[title*="Move"],
 }
 
 /* ==========================================================================
-   TAGS, CHIPS & FOOTER — SMALL LABELS AND BOTTOM LINKS
+   TAGS, CHIPS & FOOTER — VISIBLE PILLS AND BOTTOM LINKS
    ========================================================================== */
 .chips,
 .tag-list,
@@ -295,15 +315,28 @@ button[title*="Move"],
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--brand);
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--font-heading);
-  font-size: 0.74rem;              /* Smaller, cleaner tag text */
+  font-size: 0.76rem;
   font-weight: 500;
   line-height: 1.2;
+  cursor: pointer;
+}
+
+.chip:hover,
+.tag-pill:hover,
+.theme-chip:hover,
+.chip.active,
+.chip[aria-pressed="true"],
+.theme-chip.active,
+.theme-chip[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
 }
 
 footer {
@@ -326,7 +359,7 @@ footer {
   }
 
   header p {
-    font-size: 1.22rem;
+    font-size: 1.25rem;
     line-height: 1.32;
     max-width: none;
     text-wrap: balance;
@@ -335,6 +368,7 @@ footer {
   .panel {
     padding: 14px 12px;
     border-radius: 10px;
+    border: 1px solid var(--border);
   }
 
   .panel h2 {
@@ -351,7 +385,6 @@ footer {
     font-size: 0.78rem;
   }
 
-  /* Keeps "Enter Verse Reference" input and "Look Up" button on one row */
   .row:has(> input[type="text"] + button),
   .lookup-row {
     flex-wrap: nowrap;
@@ -378,13 +411,23 @@ footer {
 
   .card {
     padding: 12px;
+    border: 1px solid var(--border);
   }
 
   .card-text {
     font-size: 0.9rem;
   }
 
-  /* Compact single-row arrows on phones */
+  .card-ref,
+  .verse-ref,
+  .ref,
+  .citation,
+  cite,
+  .card .meta,
+  .card footer {
+    font-size: 1.15rem;
+  }
+
   .card-actions,
   .move-controls,
   .arrow-row,
@@ -414,7 +457,7 @@ footer {
   .chip,
   .tag-pill,
   .theme-chip {
-    padding: 3px 8px;
-    font-size: 0.7rem;
+    padding: 4px 9px;
+    font-size: 0.72rem;
   }
 }
