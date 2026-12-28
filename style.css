@@ -1,5 +1,6 @@
 /* ==========================================================================
-   COLORS & FONTS — CHANGE YOUR MAIN THEME SETTINGS HERE
+   1. COLORS, FONTS & SIZES (THEME SETTINGS)
+   Change colors, corners, shadows, fonts, or scale multipliers here.
    ========================================================================== */
 :root {
   /* Page and card backgrounds */
@@ -29,14 +30,15 @@
   --font-body: "Lora", Georgia, serif;
   --font-accent: "Caveat", cursive;
 
-  /* Size multipliers */
+  /* Size multipliers (1 = normal) */
   --heading-scale: 1;
   --body-scale: 1;
   --accent-scale: 1;
 }
 
 /* ==========================================================================
-   BASE PAGE — OUTER WRAPPER AND BASIC RESET
+   2. BASE PAGE & OUTER WRAPPER
+   Sets up box sizing, page background, base font size, and centered container.
    ========================================================================== */
 *,
 *::before,
@@ -63,11 +65,12 @@ body {
 }
 
 /* ==========================================================================
-   HEADER — MAIN TITLE AND SUBTITLE (NO LINE UNDER TITLE)
+   3. HEADER (TITLE & SUBTITLE)
+   Controls spacing under "Verse Versions" and the subtitle text.
    ========================================================================== */
 header {
   text-align: center;
-  margin-bottom: 22px;
+  margin-bottom: 4px;            /* Space below subtitle before first panel */
   padding-bottom: 4px;
   border-bottom: none;
 }
@@ -92,7 +95,8 @@ header p {
 }
 
 /* ==========================================================================
-   PANELS & INPUTS — CARDS, LABELS, TEXT BOXES, AND CHECKBOXES
+   4. PANELS, INPUTS & CHECKBOXES
+   Controls outer boxes, text inputs, labels, and centered translation checkboxes.
    ========================================================================== */
 .panel {
   background: var(--surface);
@@ -119,6 +123,7 @@ header p {
   margin-top: 8px;
 }
 
+/* Keeps verse lookup input + button on one line */
 .lookup-row,
 .row.lookup-row,
 .row:has(> input[type="text"] + button) {
@@ -139,13 +144,26 @@ label,
   color: var(--muted);
 }
 
-/* Keeps checkbox text as tall as the checkbox itself */
+/* Centers the translation checkbox group */
+.checks,
+#translationChecks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+/* Makes checkbox label text as tall as the checkbox itself */
 label:has(> input[type="checkbox"]),
 label:has(input[type="checkbox"]),
 .checkbox-row label,
-.translation-options label {
+.translation-options label,
+.checks label,
+#translationChecks label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-size: 1rem;
   line-height: 1.15;
@@ -154,8 +172,9 @@ label:has(input[type="checkbox"]),
 }
 
 input[type="checkbox"],
-.panel input[type="checkbox"] {
-  accent-color: var(--brand);      /* #816474 when checked */
+.panel input[type="checkbox"],
+.checks input[type="checkbox"] {
+  accent-color: var(--brand);      /* Purple check mark */
   width: 16px;
   height: 16px;
   min-width: 16px;
@@ -195,7 +214,8 @@ textarea:focus {
 }
 
 /* ==========================================================================
-   BUTTONS — CHANGE SIZE, TEXT, AND PADDING HERE
+   5. BUTTONS
+   Primary purple buttons, secondary buttons, and hover states.
    ========================================================================== */
 button {
   background: var(--brand);
@@ -228,7 +248,8 @@ button.btn-secondary:hover {
 }
 
 /* ==========================================================================
-   VERSE GRID & CARDS — OUTLINES, ACCENT REF, AND SINGLE-ROW ARROWS
+   6. VERSE GRID, CARDS, CITATIONS & REORDER ARROWS
+   Controls 2-column layout, card borders, right-aligned references, and arrows.
    ========================================================================== */
 .grid {
   display: grid;
@@ -237,34 +258,40 @@ button.btn-secondary:hover {
   margin-top: 14px;
 }
 
-.card {
+.card,
+.verse-card,
+.saved-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 16px;
+  padding: 14px;
   box-shadow: var(--shadow-card);
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 10px;
 }
 
-.card-title {
+.card-title,
+.verse-card-title {
   font-family: var(--font-heading);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-.card-text {
+.card-text,
+.verse-card-text {
   font-family: var(--font-body);
-  font-size: 0.96rem;
-  line-height: 1.55;
-  margin: 0 0 10px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin: 0 0 8px;
 }
 
-/* Accent text for -- John 3:16 */
+/* Handwritten citation (-- John 3:16 / -- Job 2.10) pinned to right edge */
+.verse-card-ref,
 .card-ref,
 .verse-ref,
 .ref,
@@ -272,17 +299,23 @@ button.btn-secondary:hover {
 cite,
 .card .meta,
 .card footer {
+  display: block;
+  width: 100%;
+  text-align: right;
+  margin-left: auto;
+  margin-bottom: 8px;
   font-family: var(--font-accent);
-  font-size: calc(1.25rem * var(--accent-scale));
+  font-size: calc(1.3rem * var(--accent-scale));
   color: var(--muted);
   line-height: 1.2;
-  margin-bottom: 8px;
 }
 
+/* Single-row arrow bar with spacing between buttons */
 .card-actions,
 .move-controls,
 .arrow-row,
-.controls-row {
+.controls-row,
+.move-bar {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
@@ -296,7 +329,8 @@ cite,
 button[aria-label*="Move"],
 button[title*="Move"],
 .card button:has(svg),
-.card button.icon-btn {
+.card button.icon-btn,
+.verse-card .move-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -312,7 +346,8 @@ button[title*="Move"],
 
 .move-btn:last-child,
 .arrow-btn:last-child,
-.card button:last-child {
+.card button:last-child,
+.verse-card .move-btn:last-child {
   margin-right: 0;
 }
 
@@ -325,7 +360,8 @@ button[title*="Move"],
 }
 
 /* ==========================================================================
-   TAGS, CHIPS & FOOTER — VISIBLE PILLS AND BOTTOM LINKS
+   7. TAG PILLS & FOOTER
+   Theme chips, custom tag pills, active states, and bottom footer link.
    ========================================================================== */
 .chips,
 .tag-list,
@@ -374,7 +410,8 @@ footer {
 }
 
 /* ==========================================================================
-   MOBILE TWEAKS — PHONES AND SMALL SCREENS (MAX 600PX)
+   8. MOBILE OVERRIDES (SCREENS 600PX WIDE OR SMALLER)
+   Phone-only spacing, double-row (2-column) cards, and compact controls.
    ========================================================================== */
 @media (max-width: 600px) {
   .wrap {
@@ -415,7 +452,9 @@ footer {
   label:has(> input[type="checkbox"]),
   label:has(input[type="checkbox"]),
   .checkbox-row label,
-  .translation-options label {
+  .translation-options label,
+  .checks label,
+  #translationChecks label {
     font-size: 0.96rem;
     line-height: 1.15;
     gap: 5px;
@@ -440,23 +479,27 @@ footer {
     font-size: 0.76rem;
   }
 
-  /* Double-row / 2-column cards on mobile */
+  /* Keep 2 columns (double row) on phones */
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .card {
-    padding: 12px;
-    border: 1px solid var(--border);
+  .card,
+  .verse-card,
+  .saved-card {
+    padding: 10px;
+    border: 1.5px solid var(--border);
     border-radius: 10px;
   }
 
-  .card-text {
-    font-size: 0.86rem;
-    line-height: 1.45;
+  .card-text,
+  .verse-card-text {
+    font-size: 0.85rem;
+    line-height: 1.42;
   }
 
+  .verse-card-ref,
   .card-ref,
   .verse-ref,
   .ref,
@@ -470,7 +513,8 @@ footer {
   .card-actions,
   .move-controls,
   .arrow-row,
-  .controls-row {
+  .controls-row,
+  .move-bar {
     gap: 6px;
   }
 
@@ -479,7 +523,8 @@ footer {
   button[aria-label*="Move"],
   button[title*="Move"],
   .card button:has(svg),
-  .card button.icon-btn {
+  .card button.icon-btn,
+  .verse-card .move-btn {
     width: 24px;
     height: 24px;
     min-width: 24px;
@@ -489,7 +534,8 @@ footer {
 
   .move-btn:last-child,
   .arrow-btn:last-child,
-  .card button:last-child {
+  .card button:last-child,
+  .verse-card .move-btn:last-child {
     margin-right: 0;
   }
 
@@ -506,151 +552,4 @@ footer {
     padding: 4px 9px;
     font-size: 0.72rem;
   }
-}
-
-/* Match index.html verse cards, borders, accent ref, and arrow bar */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-
-.verse-card,
-.saved-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 14px;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.verse-card-title {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-
-.verse-card-text {
-  font-family: var(--font-body);
-  font-size: 0.94rem;
-  line-height: 1.5;
-  margin: 0 0 8px;
-}
-
-.verse-card-ref {
-  font-family: var(--font-accent);
-  font-size: calc(1.3rem * var(--accent-scale));
-  color: var(--muted);
-  line-height: 1.2;
-}
-
-.move-bar {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.verse-card .move-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  padding: 0;
-  font-size: 12px;
-  line-height: 1;
-  border-radius: 6px;
-}
-
-.checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  align-items: center;
-}
-
-.checks label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 1rem;
-  line-height: 1.15;
-}
-
-.checks input[type="checkbox"] {
-  accent-color: var(--brand);
-  width: 16px;
-  height: 16px;
-  margin: 0;
-}
-
-@media (max-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .verse-card,
-  .saved-card {
-    padding: 10px;
-    border-radius: 10px;
-  }
-
-  .verse-card-text {
-    font-size: 0.85rem;
-    line-height: 1.42;
-  }
-
-  .verse-card-ref {
-    font-size: 1.18rem;
-  }
-
-  .move-bar {
-    gap: 6px;
-  }
-
-  .verse-card .move-btn {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    font-size: 11px;
-  }
-}
-
-/* Center translation checkboxes */
-.checks,
-#translationChecks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px 14px;
-}
-
-.checks label,
-#translationChecks label {
-  justify-content: center;
-}
-
-/* Right-justify verse references like -- Job 2.10 */
-.verse-card-ref,
-.card-ref,
-.verse-ref,
-.ref,
-.citation,
-cite {
-  display: block;
-  text-align: right;
-  margin-left: auto;
 }
