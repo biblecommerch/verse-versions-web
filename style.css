@@ -86,7 +86,7 @@ header h1 {
 
 header p {
   margin: 0 auto;
-  max-width: 46ch;
+  max-width: 54ch;
   color: var(--muted);
   font-family: var(--font-accent);
   font-size: calc(1.35rem * var(--accent-scale));
@@ -418,12 +418,12 @@ footer {
     font-size: 1.65rem;
   }
 
-  header p {
-    font-size: 1.25rem;
-    line-height: 1.32;
-    max-width: none;
-    text-wrap: balance;
-  }
+   header p {
+       font-size: 1.45rem;
+       line-height: 1.28;
+       max-width: 34ch;
+       text-wrap: balance;
+     }
 
   .panel {
     padding: 14px 12px;
