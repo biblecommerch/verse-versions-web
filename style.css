@@ -1,19 +1,28 @@
-/* === BRAND TOKENS (EDIT COLORS & RADII HERE) === */
+/* ==========================================================================
+   MEL'S GOODS SHARED STYLESHEET (style.css)
+   Purpose: Reusable visual styling for Verse Versions and future Bible apps.
+   Brand accent: #816474
+   ========================================================================== */
+
+/* === 1. BRAND TOKENS (COLORS, CORNERS & SHADOWS) ===
+   Change values here once to update the look across every app that links
+   to this stylesheet. */
 :root {
-  --bg: #faf8f5;
-  --surface: #ffffff;
-  --surface-soft: #f3eff2;
-  --ink: #221f22;
-  --muted: #5f585d;
-  --brand: #816474;
-  --brand-hover: #6b5160;
-  --brand-tint: rgba(129, 100, 116, 0.12);
-  --border: #e4dce1;
-  --radius-card: 12px;
-  --radius-btn: 8px;
-  --shadow-card: 0 4px 16px rgba(34, 31, 34, 0.06);
+  --bg: #faf8f5;                                /* Warm off-white page background */
+  --surface: #ffffff;                           /* Main card and panel background */
+  --surface-soft: #f3eff2;                      /* Subtle tint for chips and move buttons */
+  --ink: #221f22;                                /* Primary readable text color */
+  --muted: #5f585d;                             /* Secondary labels, refs, and status text */
+  --brand: #816474;                             /* Mel's Goods primary brand color */
+  --brand-hover: #6b5160;                       /* Darker hover state for primary buttons */
+  --brand-tint: rgba(129, 100, 116, 0.12);        /* Soft brand wash for hovers and focus rings */
+  --border: #e4dce1;                            /* Hairline border for cards and inputs */
+  --radius-card: 12px;                          /* Corner rounding on panels and verse cards */
+  --radius-btn: 8px;                            /* Corner rounding on buttons and inputs */
+  --shadow-card: 0 4px 16px rgba(34, 31, 34, 0.06); /* Soft elevation shadow on panels */
 }
 
+/* Include padding and borders inside width/height so layouts never overflow */
 *,
 *::before,
 *::after {
@@ -21,7 +30,8 @@
 }
 /* === END BRAND TOKENS === */
 
-/* === BASE & PAGE SHELL === */
+/* === 2. BASE PAGE SHELL & HEADER ===
+   Controls outer spacing, editorial serif headings, and centered title block. */
 body {
   margin: 0;
   padding: 24px 16px 48px;
@@ -31,6 +41,7 @@ body {
   line-height: 1.6;
 }
 
+/* Keeps content centered and readable on wide screens */
 .wrap {
   max-width: 980px;
   margin: 0 auto;
@@ -45,7 +56,7 @@ header {
 
 header h1 {
   margin: 0 0 6px;
-  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem); /* Scales smoothly from phone to desktop */
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -56,9 +67,10 @@ header p {
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 0.95rem;
 }
-/* === END BASE & PAGE SHELL === */
+/* === END BASE PAGE SHELL & HEADER === */
 
-/* === PANELS & TYPOGRAPHY === */
+/* === 3. PANELS & FORM ROWS ===
+   Wraps major sections (Lookup, Notes, Saved Snapshots) in matching cards. */
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -75,6 +87,7 @@ header p {
   color: var(--ink);
 }
 
+/* Use clean sans-serif for controls and metadata while keeping serif for verse body */
 label,
 .checks,
 .status,
@@ -84,6 +97,7 @@ textarea {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* Horizontal control bar that wraps cleanly on narrow viewports */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -91,9 +105,10 @@ textarea {
   align-items: center;
   margin-top: 8px;
 }
-/* === END PANELS & TYPOGRAPHY === */
+/* === END PANELS & FORM ROWS === */
 
-/* === INPUTS & STOREFRONT BUTTONS === */
+/* === 4. INPUTS & PRIMARY BUTTONS ===
+   Styles text boxes, notes area, focus states, and brand action buttons. */
 input[type="text"],
 input[type="email"],
 textarea {
@@ -106,6 +121,7 @@ textarea {
   font-size: 0.95rem;
 }
 
+/* Let inputs grow inside .row while keeping a sensible minimum width */
 .row > input[type="text"],
 .row > input[type="email"] {
   flex: 1 1 240px;
@@ -134,9 +150,11 @@ button:hover {
   background: var(--brand-hover);
   border-color: var(--brand-hover);
 }
-/* === END INPUTS & STOREFRONT BUTTONS === */
+/* === END INPUTS & PRIMARY BUTTONS === */
 
-/* === VERSE GRID & MOVE CONTROLS === */
+/* === 5. TRANSLATION CHECKBOXES, VERSE GRID & MOVE ARROWS ===
+   Keeps translation checkboxes wrapped and forces a 2-column card grid everywhere
+   so mobile/iframe views match the 2-row card layout. */
 .checks {
   display: flex;
   flex-wrap: wrap;
@@ -153,27 +171,29 @@ button:hover {
   cursor: pointer;
 }
 
+/* minmax(0, 1fr) prevents long verse text from forcing horizontal overflow */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 16px;
 }
 
 .verse-card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 16px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .verse-card-title {
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--brand);
 }
@@ -181,18 +201,20 @@ button:hover {
 .verse-card-text {
   margin: 6px 0 0;
   font-style: italic;
+  overflow-wrap: anywhere; /* Breaks long words/URLs safely inside narrow cards */
 }
 
 .verse-card-ref {
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
+/* 2-column grid for arrow buttons so they stay grouped in two rows */
 .move-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  flex-wrap: wrap;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
@@ -202,8 +224,9 @@ button:hover {
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 5px 10px;
+  padding: 6px 8px;
   font-size: 0.82rem;
+  text-align: center;
 }
 
 .move-btn:hover {
@@ -211,9 +234,10 @@ button:hover {
   color: var(--brand);
   border-color: var(--brand);
 }
-/* === END VERSE GRID & MOVE CONTROLS === */
+/* === END TRANSLATION CHECKBOXES, VERSE GRID & MOVE ARROWS === */
 
-/* === TAG CHIPS & SAVED SNAPSHOTS === */
+/* === 6. TAG BUBBLES, SNAPSHOT CARDS & STATUS TEXT ===
+   Styles clickable theme chips, removable custom tag pills, and saved lists. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -242,6 +266,7 @@ button:hover {
   border-color: var(--brand);
 }
 
+/* Inline × button inside custom tag chips */
 .chip-remove {
   margin-left: 6px;
   font-weight: 700;
@@ -261,9 +286,9 @@ button:hover {
   color: var(--muted);
   margin-top: 8px;
 }
-/* === END TAG CHIPS & SAVED SNAPSHOTS === */
+/* === END TAG BUBBLES, SNAPSHOT CARDS & STATUS TEXT === */
 
-/* === FOOTER === */
+/* === 7. FOOTER & PRIVACY LINK === */
 footer {
   text-align: center;
   margin-top: 18px;
@@ -281,4 +306,26 @@ footer a {
 footer a:hover {
   text-decoration: underline;
 }
-/* === END FOOTER === */
+/* === END FOOTER & PRIVACY LINK === */
+
+/* === 8. COMPACT MOBILE TWEAKS (<= 480px) ===
+   Tightens padding and type scale slightly so 2-column cards stay legible. */
+@media (max-width: 480px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .verse-card {
+    padding: 10px;
+  }
+
+  .verse-card-title {
+    font-size: 0.82rem;
+  }
+
+  .verse-card-text {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+}
+/* === END COMPACT MOBILE TWEAKS === */
