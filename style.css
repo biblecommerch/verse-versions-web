@@ -507,3 +507,123 @@ footer {
     font-size: 0.72rem;
   }
 }
+
+/* Match index.html verse cards, borders, accent ref, and arrow bar */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.verse-card,
+.saved-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.verse-card-title {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.verse-card-text {
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.verse-card-ref {
+  font-family: var(--font-accent);
+  font-size: calc(1.3rem * var(--accent-scale));
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.move-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verse-card .move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+.checks input[type="checkbox"] {
+  accent-color: var(--brand);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .verse-card,
+  .saved-card {
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .verse-card-text {
+    font-size: 0.85rem;
+    line-height: 1.42;
+  }
+
+  .verse-card-ref {
+    font-size: 1.18rem;
+  }
+
+  .move-bar {
+    gap: 6px;
+  }
+
+  .verse-card .move-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    font-size: 11px;
+  }
+}
