@@ -249,3 +249,15 @@ footer {
     font-size: 0.82rem;
   }
 }
+
+/* ==========================================================================
+   TRANSLATION CHECKBOX LABEL — SMALLER PROMPT TEXT
+   ========================================================================== */
+.panel label[for*="translation"],
+.panel p:has(+ .row input[type="checkbox"]),
+.panel .checkbox-label {
+  font-family: var(--font-heading); /* Clean UI font for the prompt */
+  font-size: 0.85rem;              /* Smaller than the main section text */
+  font-weight: 500;                /* Medium weight so it does not look heavy */
+  color: var(--muted);               /* Softens the label compared to headings */
+}
