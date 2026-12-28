@@ -20,7 +20,7 @@
 
   /* Corner roundness and shadows */
   --radius-card: 12px;            /* Card corner roundness */
-  --radius-btn: 6px;              /* Button and input corner roundness */
+  --radius-btn: 8px;              /* Button and input corner roundness */
   --radius-pill: 999px;           /* Rounded tag pills */
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
 
@@ -38,18 +38,22 @@
 /* ==========================================================================
    BASE PAGE — OUTER WRAPPER AND BASIC RESET
    ========================================================================== */
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;         /* Keeps padding inside each box width */
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: calc(16px * var(--body-scale));
-  line-height: 1.55;
+  font-size: calc(15px * var(--body-scale));
+  line-height: 1.5;
+  overflow-x: hidden;             /* Stops accidental sideways scroll on phones */
 }
 
 .wrap {
@@ -63,17 +67,18 @@ html, body {
    ========================================================================== */
 header {
   text-align: center;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
 
 header h1 {
   margin: 0 0 6px;
   font-family: var(--font-heading);
-  font-size: calc(clamp(1.8rem, 3.5vw, 2.4rem) * var(--heading-scale));
+  font-size: calc(clamp(1.75rem, 3.4vw, 2.35rem) * var(--heading-scale));
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
 }
 
 header p {
@@ -83,52 +88,81 @@ header p {
   font-family: var(--font-accent);
   font-size: calc(1.3rem * var(--accent-scale));
   line-height: 1.3;
-  text-wrap: balance;             /* Balances lines so the last line is not a tiny orphan */
+  text-wrap: balance;             /* Keeps lines even instead of orphan words */
 }
 
 /* ==========================================================================
-   PANELS & INPUTS — CARDS, TEXT BOXES, AND CHECKBOXES
+   PANELS & INPUTS — CARDS, LABELS, TEXT BOXES, AND CHECKBOXES
    ========================================================================== */
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 22px;
-  margin-bottom: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow-card);
 }
 
 .panel h2 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-family: var(--font-heading);
-  font-size: calc(1.25rem * var(--heading-scale));
+  font-size: calc(1.15rem * var(--heading-scale));
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   margin-top: 8px;
+}
+
+/* Keeps the verse lookup box and button side-by-side */
+.lookup-row,
+.row.lookup-row,
+.row:has(> input[type="text"] + button) {
+  flex-wrap: nowrap;
+}
+
+label,
+.panel label,
+.panel p,
+.panel .field-label,
+.panel .checkbox-label,
+.panel label[for*="translation"],
+.panel p:has(+ .row input[type="checkbox"]) {
+  font-family: var(--font-heading);
+  font-size: 0.84rem;              /* Clean, smaller prompt size */
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
 input[type="text"],
 input[type="email"],
 textarea {
   width: 100%;
-  padding: 10px 12px;
+  min-width: 0;                   /* Prevents flex items from overflowing */
+  padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: calc(1rem * var(--body-scale));
+  font-size: 0.94rem;
+  line-height: 1.4;
 }
 
 .row > input[type="text"],
 .row > input[type="email"] {
-  flex: 1 1 240px;                /* Lets inputs stretch next to buttons */
+  flex: 1 1 160px;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
 }
 
 input:focus,
@@ -143,14 +177,17 @@ textarea:focus {
 button {
   background: var(--brand);        /* Fill color (purple from your theme) */
   color: var(--brand-ink);         /* Text color on the button (white) */
-  border: 0;                       /* No outline around the button */
-  border-radius: var(--radius-btn); /* Corner roundness */
-  padding: 8px 14px;               /* Space inside: 8px top/bottom, 14px left/right */
-  font-family: var(--font-heading); /* Clean UI font for button labels */
-  font-size: 0.85rem;              /* Label size (raise or lower to match your site) */
-  font-weight: 500;                /* Medium weight so it is not too heavy */
-  line-height: 1.2;                /* Tighter vertical fit */
-  cursor: pointer;                 /* Shows a hand icon on hover */
+  border: 0;
+  border-radius: var(--radius-btn);
+  padding: 8px 14px;               /* Compact button spacing */
+  font-family: var(--font-heading);
+  font-size: 0.82rem;              /* Consistent UI button label size */
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;             /* Keeps button text on one line */
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 button:hover {
@@ -168,7 +205,7 @@ button.btn-secondary:hover {
 }
 
 /* ==========================================================================
-   VERSE GRID & CARDS — TRANSLATION BOXES
+   VERSE GRID & CARDS — TRANSLATION BOXES AND SINGLE-ROW ARROWS
    ========================================================================== */
 .grid {
   display: grid;
@@ -183,11 +220,12 @@ button.btn-secondary:hover {
   border-radius: var(--radius-card);
   padding: 16px;
   box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
 .card-title {
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--muted);
   margin-bottom: 8px;
@@ -195,69 +233,188 @@ button.btn-secondary:hover {
 
 .card-text {
   font-family: var(--font-body);
-  font-size: calc(1rem * var(--body-scale));
+  font-size: 0.96rem;
+  line-height: 1.55;
   margin: 0 0 10px;
+}
+
+/* Keeps all card reorder controls on one row and equal size */
+.card-actions,
+.move-controls,
+.arrow-row,
+.controls-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+}
+
+.move-btn,
+.arrow-btn,
+button[aria-label*="Move"],
+button[title*="Move"],
+.card button:has(svg),
+.card button.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.move-btn svg,
+.arrow-btn svg,
+.card button svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
    TAGS, CHIPS & FOOTER — SMALL LABELS AND BOTTOM LINKS
    ========================================================================== */
-.chips {
+.chips,
+.tag-list,
+.theme-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 8px;
 }
 
-.chip {
-  padding: 6px 12px;
+.chip,
+.tag-pill,
+.theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface-2);
+  color: var(--ink);
   font-family: var(--font-heading);
-  font-size: 0.82rem;
+  font-size: 0.74rem;              /* Smaller, cleaner tag text */
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 footer {
-  margin-top: 28px;
+  margin-top: 26px;
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
 /* ==========================================================================
-   MOBILE TWEAKS — PHONES AND SMALL SCREENS
+   MOBILE TWEAKS — PHONES AND SMALL SCREENS (MAX 600PX)
    ========================================================================== */
 @media (max-width: 600px) {
   .wrap {
-    padding: 16px 12px 44px;
+    padding: 14px 10px 40px;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
   }
 
   header p {
-    font-size: 1.4rem;            /* Bigger on phones so it does not look tiny */
-    line-height: 1.35;
+    font-size: 1.22rem;
+    line-height: 1.32;
     max-width: none;
     text-wrap: balance;
   }
 
-  .grid {
-    grid-template-columns: 1fr;    /* Stacks verse cards in one column on phones */
+  .panel {
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+
+  .panel h2 {
+    font-size: 1.05rem;
+  }
+
+  label,
+  .panel label,
+  .panel p,
+  .panel .field-label,
+  .panel .checkbox-label,
+  .panel label[for*="translation"],
+  .panel p:has(+ .row input[type="checkbox"]) {
+    font-size: 0.78rem;
+  }
+
+  /* Keeps "Enter Verse Reference" input and "Look Up" button on one row */
+  .row:has(> input[type="text"] + button),
+  .lookup-row {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .row > input[type="text"],
+  .row > input[type="email"] {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 0.88rem;
   }
 
   button {
-    padding: 8px 12px;
-    font-size: 0.82rem;
+    padding: 8px 10px;
+    font-size: 0.76rem;
   }
-}
 
-/* ==========================================================================
-   TRANSLATION CHECKBOX LABEL — SMALLER PROMPT TEXT
-   ========================================================================== */
-.panel label[for*="translation"],
-.panel p:has(+ .row input[type="checkbox"]),
-.panel .checkbox-label {
-  font-family: var(--font-heading); /* Clean UI font for the prompt */
-  font-size: 0.85rem;              /* Smaller than the main section text */
-  font-weight: 500;                /* Medium weight so it does not look heavy */
-  color: var(--muted);               /* Softens the label compared to headings */
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+  }
+
+  /* Compact single-row arrows on phones */
+  .card-actions,
+  .move-controls,
+  .arrow-row,
+  .controls-row {
+    gap: 3px;
+  }
+
+  .move-btn,
+  .arrow-btn,
+  button[aria-label*="Move"],
+  button[title*="Move"],
+  .card button:has(svg),
+  .card button.icon-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    font-size: 11px;
+  }
+
+  .move-btn svg,
+  .arrow-btn svg,
+  .card button svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .chip,
+  .tag-pill,
+  .theme-chip {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
 }
