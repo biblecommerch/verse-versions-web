@@ -299,7 +299,7 @@ cite,
   width: 100%;
   text-align: right;
   margin-left: auto;
-  margin-bottom: 8px;
+  margin-bottom: 0px;
   font-family: var(--font-accent);
   font-size: calc(1.3rem * var(--accent-scale));
   color: var(--muted);
