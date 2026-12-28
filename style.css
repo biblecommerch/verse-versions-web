@@ -10,7 +10,7 @@
   /* Text colors */
   --ink: #1f2328;                 /* Main dark text */
   --muted: #5c636a;               /* Lighter labels and captions */
-  --border: #d8d0c8;              /* Visible border around cards and boxes */
+  --border: #cfc6bd;              /* Clear card and box border */
 
   /* Brand colors (purple buttons, checks, and highlights) */
   --brand: #816474;               /* Main brand color */
@@ -22,7 +22,7 @@
   --radius-card: 12px;            /* Card corner roundness */
   --radius-btn: 8px;              /* Button and input corner roundness */
   --radius-pill: 999px;           /* Rounded tag pills */
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05);
 
   /* Fonts (matches your site theme) */
   --font-heading: "Inter", system-ui, -apple-system, sans-serif;
@@ -139,11 +139,27 @@ label,
   color: var(--muted);
 }
 
+/* Keeps checkbox text as tall as the checkbox itself */
+label:has(> input[type="checkbox"]),
+label:has(input[type="checkbox"]),
+.checkbox-row label,
+.translation-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  line-height: 1.15;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 input[type="checkbox"],
 .panel input[type="checkbox"] {
   accent-color: var(--brand);      /* #816474 when checked */
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  margin: 0;
   cursor: pointer;
 }
 
@@ -228,6 +244,9 @@ button.btn-secondary:hover {
   padding: 16px;
   box-shadow: var(--shadow-card);
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .card-title {
@@ -245,7 +264,7 @@ button.btn-secondary:hover {
   margin: 0 0 10px;
 }
 
-/* Brings back the handwritten accent feel on verse citations like — John 3:16 */
+/* Accent text for -- John 3:16 */
 .card-ref,
 .verse-ref,
 .ref,
@@ -257,6 +276,7 @@ cite,
   font-size: calc(1.25rem * var(--accent-scale));
   color: var(--muted);
   line-height: 1.2;
+  margin-bottom: 8px;
 }
 
 .card-actions,
@@ -267,7 +287,7 @@ cite,
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   width: fit-content;
 }
 
@@ -284,9 +304,16 @@ button[title*="Move"],
   height: 26px;
   min-width: 26px;
   padding: 0;
+  margin-right: 4px;
   font-size: 12px;
   line-height: 1;
   border-radius: 6px;
+}
+
+.move-btn:last-child,
+.arrow-btn:last-child,
+.card button:last-child {
+  margin-right: 0;
 }
 
 .move-btn svg,
@@ -385,6 +412,15 @@ footer {
     font-size: 0.78rem;
   }
 
+  label:has(> input[type="checkbox"]),
+  label:has(input[type="checkbox"]),
+  .checkbox-row label,
+  .translation-options label {
+    font-size: 0.96rem;
+    line-height: 1.15;
+    gap: 5px;
+  }
+
   .row:has(> input[type="text"] + button),
   .lookup-row {
     flex-wrap: nowrap;
@@ -404,18 +440,21 @@ footer {
     font-size: 0.76rem;
   }
 
+  /* Double-row / 2-column cards on mobile */
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .card {
     padding: 12px;
     border: 1px solid var(--border);
+    border-radius: 10px;
   }
 
   .card-text {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 
   .card-ref,
@@ -425,14 +464,14 @@ footer {
   cite,
   .card .meta,
   .card footer {
-    font-size: 1.15rem;
+    font-size: 1.18rem;
   }
 
   .card-actions,
   .move-controls,
   .arrow-row,
   .controls-row {
-    gap: 3px;
+    gap: 6px;
   }
 
   .move-btn,
@@ -444,7 +483,14 @@ footer {
     width: 24px;
     height: 24px;
     min-width: 24px;
+    margin-right: 3px;
     font-size: 11px;
+  }
+
+  .move-btn:last-child,
+  .arrow-btn:last-child,
+  .card button:last-child {
+    margin-right: 0;
   }
 
   .move-btn svg,
