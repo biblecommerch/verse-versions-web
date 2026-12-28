@@ -234,7 +234,7 @@ footer {
   }
 
   header p {
-    font-size: 1.25rem;            /* Bigger on phones so it does not look tiny */
+    font-size: 1.4rem;            /* Bigger on phones so it does not look tiny */
     line-height: 1.35;
     max-width: none;
     text-wrap: balance;
