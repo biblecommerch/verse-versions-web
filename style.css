@@ -161,7 +161,7 @@ label,
   align-items: center;                              /* Lines up text vertically with the square */
   gap: 5px;                                         /* Gap between checkbox square and label text */
   white-space: nowrap;                              /* Stops labels like DRC from wrapping onto 2 lines */
-  font-size: 0.95rem;                               /* Slightly tighter text so 6 fit cleanly */
+  font-size: 0.82rem;                               /* Slightly tighter text so 6 fit cleanly */
   line-height: 1.15;                                /* Matches label height closely to the box */
   color: var(--ink);                                /* Main dark text color */
   cursor: pointer;                                  /* Pointer cursor on hover/tap */
@@ -283,7 +283,7 @@ button.btn-secondary:hover {
   font-family: var(--font-body);
   font-size: 0.94rem;
   line-height: 1.5;
-  margin: 0 0 8px;
+  margin: 0 0 2px;
 }
 
 /* Handwritten citation (-- John 3:16 / -- Job 2.10) pinned to right edge */
@@ -303,7 +303,7 @@ cite,
   font-family: var(--font-accent);
   font-size: calc(1.3rem * var(--accent-scale));
   color: var(--muted);
-  line-height: 1.2;
+  line-height: 1;
 }
 
 /* Single-row arrow bar with spacing between buttons */
