@@ -4,205 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verse Versions | Mel's Bible Apps</title>
-  <style>
-    :root {
-      --bg: #f6f2ea;
-      --card: #fffdf9;
-      --ink: #1e2421;
-      --muted: #5a635e;
-      --accent: #23493d;
-      --accent-hover: #1a372e;
-      --border: #ddd5c7;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 20px;
-      line-height: 1.5;
-    }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 2rem;
-    }
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-style: italic;
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-    .panel h2 {
-      margin: 0 0 12px;
-      font-size: 1.25rem;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-top: 8px;
-    }
-    input[type="text"], input[type="email"], textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--ink);
-    }
-    .row > input[type="text"],
-    .row > input[type="email"] {
-      flex: 1 1 240px;
-    }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover {
-      background: var(--accent-hover);
-    }
-    .checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin: 14px 0 6px;
-      font-weight: 600;
-    }
-    .checks label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .verse-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .verse-card-title {
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 1rem;
-    }
-    .verse-card-text {
-      margin: 0;
-      font-size: 0.98rem;
-      font-style: italic;
-    }
-    .verse-card-ref {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .move-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      border-top: 1px solid #eee7da;
-      padding-top: 10px;
-    }
-    .move-btn {
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      font-size: 13px;
-      border-radius: 6px;
-    }
-    .move-btn:hover {
-      background: #e8e0d2;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .chip:hover {
-      background: #e8e0d2;
-    }
-    .chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .saved-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      background: #fff;
-    }
-    .status {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    footer {
-      text-align: center;
-      font-size: 13px;
-      margin-top: 10px;
-      color: var(--muted);
-    }
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
-  </style>
+
+  <!-- === SHARED STYLESHEET === -->
+  <link rel="stylesheet" href="./style.css" />
+  <!-- === END SHARED STYLESHEET === -->
 </head>
 <body>
   <div class="wrap">
+
+    <!-- === HEADER === -->
     <header>
       <h1><em>Verse Versions</em></h1>
       <p>Compare and study your favorite verse across multiple translations.</p>
     </header>
+    <!-- === END HEADER === -->
 
-    <div class="panel">
+    <!-- === VERSE LOOKUP & CARDS === -->
+    <section class="panel" id="lookup-section">
       <h2>⚖️ Look Up a Verse</h2>
       <label for="refInput"><strong>Enter Verse Reference:</strong></label>
       <div class="row">
@@ -221,9 +39,11 @@
       </div>
 
       <div class="grid" id="results"></div>
-    </div>
+    </section>
+    <!-- === END VERSE LOOKUP & CARDS === -->
 
-    <div class="panel">
+    <!-- === STUDY NOTES & TAGS === -->
+    <section class="panel" id="notes-section">
       <h2>📝 Personal Study Notes</h2>
       <p style="margin: 0 0 8px;">Jot down your thoughts and takeaways for <strong id="noteRefLabel">John 3:16</strong>:</p>
       <textarea id="noteInput" rows="4" placeholder="Type your personal insights or observations here..."></textarea>
@@ -231,17 +51,22 @@
       <p style="margin: 14px 0 4px;"><strong>Tag Note Theme:</strong></p>
       <div class="chips" id="themeChips"></div>
 
+      <p style="margin: 10px 0 4px;"><strong>Your Custom Tags:</strong></p>
+      <div class="chips" id="customTagChips"></div>
+
       <label for="customTagInput"><strong>Add a tag name:</strong></label>
       <div class="row">
         <input id="customTagInput" type="text" placeholder="Type a tag name and press Enter or click Add Tag" />
         <button id="addTagBtn" type="button">Add Tag</button>
       </div>
-      <div class="status" id="tagList">Tags: none yet</div>
-    </div>
+    </section>
+    <!-- === END STUDY NOTES & TAGS === -->
 
-    <div class="panel">
+    <!-- === SAVED SNAPSHOTS & EMAIL === -->
+    <section class="panel" id="save-section">
       <div class="row" style="margin-top: 0;">
         <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
+        <button id="saveCurrentBtn" type="button" class="move-btn">Save Current Snapshot</button>
       </div>
       <div id="savedOutput"></div>
 
@@ -253,17 +78,22 @@
         <button id="saveEmailBtn" type="button">Save &amp; Stay Updated</button>
       </div>
       <div class="status" id="saveStatus">Ready. Local auto-save is active.</div>
-    </div>
+    </section>
+    <!-- === END SAVED SNAPSHOTS & EMAIL === -->
 
+    <!-- === FOOTER & PRIVACY === -->
     <footer>
       <a href="#privacy" id="privacyLink">🔒 Privacy Policy</a>
       <div id="privacyText" style="display:none; margin-top:8px;">
         Your notes and layouts save locally in your browser. When Firebase is connected, saved snapshots and emails are used only to restore your study notes and send requested updates.
       </div>
     </footer>
+    <!-- === END FOOTER & PRIVACY === -->
+
   </div>
 
   <script>
+    /* === APP DATA & STATE === */
     const TRANSLATION_NAMES = {
       KJV: "King James Version (KJV)",
       ASV: "American Standard Version (ASV)",
@@ -288,7 +118,9 @@
     };
 
     const bibleCache = {};
+    /* === END APP DATA & STATE === */
 
+    /* === CSV PARSER & VERSE LOADER === */
     function parseCsvLine(line) {
       const out = [];
       let cur = "";
@@ -335,15 +167,12 @@
         let verseText = "";
 
         if (cols.length >= 4 && !isNaN(parseInt(cols[1], 10)) && !isNaN(parseInt(cols[2], 10))) {
-          // Format: Book, Chapter, Verse, Text
           ref = normalizeRef(`${cols[0]} ${cols[1]}:${cols[2]}`);
           verseText = cols.slice(3).join(", ");
         } else if (cols.length >= 5 && !isNaN(parseInt(cols[2], 10)) && !isNaN(parseInt(cols[3], 10))) {
-          // Format: ID/BookNum, Book, Chapter, Verse, Text
           ref = normalizeRef(`${cols[1]} ${cols[2]}:${cols[3]}`);
           verseText = cols.slice(4).join(", ");
         } else {
-          // Format: Reference, Text
           ref = normalizeRef(cols[0]);
           verseText = cols.slice(1).join(", ");
         }
@@ -356,13 +185,22 @@
       bibleCache[code] = map;
       return map;
     }
+    /* === END CSV PARSER & VERSE LOADER === */
 
+    /* === SMART MOVE ARROWS & CARD GRID === */
     function syncOrderWithChecks() {
       const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
       state.order = state.order.filter(code => checked.includes(code));
       checked.forEach(code => {
         if (!state.order.includes(code)) state.order.push(code);
       });
+    }
+
+    function getColumnsCount() {
+      const grid = document.getElementById("results");
+      if (!grid) return 1;
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
+      return Math.max(1, cols);
     }
 
     function moveCard(index, delta) {
@@ -372,6 +210,41 @@
       state.order[index] = state.order[target];
       state.order[target] = temp;
       renderVerses();
+    }
+
+    function buildMoveButtons(index, total, cols) {
+      const buttons = [];
+      const row = Math.floor(index / cols);
+      const col = index % cols;
+      const lastRow = Math.floor((total - 1) / cols);
+
+      // Left / Right within current order
+      if (index > 0 && col > 0) {
+        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move left">◀</button>`);
+      }
+      if (index < total - 1 && col < cols - 1) {
+        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move right">▶</button>`);
+      }
+
+      // Up / Down by one visual row when grid has multiple columns
+      if (row > 0 && index - cols >= 0) {
+        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${-cols})" title="Move up">▲</button>`);
+      }
+      if (row < lastRow && index + cols < total) {
+        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${cols})" title="Move down">▼</button>`);
+      }
+
+      // Single-column fallback so cards can still move up/down on narrow screens
+      if (cols === 1) {
+        if (index > 0) {
+          buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move up">▲</button>`);
+        }
+        if (index < total - 1) {
+          buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move down">▼</button>`);
+        }
+      }
+
+      return buttons.join("");
     }
 
     async function renderVerses() {
@@ -388,45 +261,48 @@
       }
 
       resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
-      const cards = [];
-
-      for (let i = 0; i < state.order.length; i++) {
-        const code = state.order[i];
-        let body = "";
+      const loadedMaps = {};
+      for (const code of state.order) {
         try {
-          const map = await loadTranslation(code);
+          loadedMaps[code] = await loadTranslation(code);
+        } catch (err) {
+          loadedMaps[code] = { __error: err.message };
+        }
+      }
+
+      const cols = getColumnsCount();
+      const cards = state.order.map((code, i) => {
+        const map = loadedMaps[code];
+        let body = "";
+        if (map.__error) {
+          body = map.__error;
+        } else {
           const found = map[key];
           body = found
             ? `"${found}"`
             : "Verse not found. Check the spelling (example: John 3:16).";
-        } catch (err) {
-          body = err.message;
         }
 
-        const canPrev = i > 0;
-        const canNext = i < state.order.length - 1;
+        const moveButtons = buildMoveButtons(i, state.order.length, cols);
 
-        cards.push(`
+        return `
           <div class="verse-card">
             <div>
               <div class="verse-card-title">${TRANSLATION_NAMES[code] || code}</div>
               <p class="verse-card-text">${body}</p>
               <div class="verse-card-ref">— ${ref}</div>
             </div>
-            <div class="move-bar">
-              ${canPrev ? `<button class="move-btn" type="button" onclick="moveCard(${i}, -1)" title="Move left/up">◀</button>` : ""}
-              ${canNext ? `<button class="move-btn" type="button" onclick="moveCard(${i}, 1)" title="Move right/down">▶</button>` : ""}
-              ${canPrev ? `<button class="move-btn" type="button" onclick="moveCard(${i}, -1)" title="Move up">▲</button>` : ""}
-              ${canNext ? `<button class="move-btn" type="button" onclick="moveCard(${i}, 1)" title="Move down">▼</button>` : ""}
-            </div>
+            ${moveButtons ? `<div class="move-bar">${moveButtons}</div>` : ""}
           </div>
-        `);
-      }
+        `;
+      });
 
       resultsEl.innerHTML = cards.join("");
       saveLocal();
     }
+    /* === END SMART MOVE ARROWS & CARD GRID === */
 
+    /* === THEME & CUSTOM TAG BUBBLES === */
     function renderThemes() {
       const container = document.getElementById("themeChips");
       container.innerHTML = "";
@@ -439,18 +315,48 @@
           if (state.selectedThemes.has(theme)) state.selectedThemes.delete(theme);
           else state.selectedThemes.add(theme);
           renderThemes();
-          renderTags();
           saveLocal();
         };
         container.appendChild(btn);
       });
     }
 
-    function renderTags() {
-      const all = [...state.selectedThemes, ...state.customTags];
-      document.getElementById("tagList").textContent = "Tags: " + (all.length ? all.join(", ") : "none yet");
+    function renderCustomTags() {
+      const container = document.getElementById("customTagChips");
+      container.innerHTML = "";
+      if (!state.customTags.length) {
+        container.innerHTML = "<span class='status'>No custom tags yet.</span>";
+        return;
+      }
+
+      state.customTags.forEach((tag, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip active";
+        chip.innerHTML = `${tag} <button type="button" class="chip-remove" aria-label="Remove ${tag}" title="Remove ${tag}">×</button>`;
+        chip.querySelector(".chip-remove").onclick = () => {
+          state.customTags.splice(idx, 1);
+          renderCustomTags();
+          saveLocal();
+        };
+        container.appendChild(chip);
+      });
     }
 
+    function addCustomTag() {
+      const input = document.getElementById("customTagInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const exists = state.customTags.some(t => t.toLowerCase() === val.toLowerCase());
+      if (!exists) {
+        state.customTags.push(val);
+        input.value = "";
+        renderCustomTags();
+        saveLocal();
+      }
+    }
+    /* === END THEME & CUSTOM TAG BUBBLES === */
+
+    /* === LOCAL STORAGE & SNAPSHOT LIST === */
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
@@ -461,11 +367,11 @@
         email: document.getElementById("emailInput").value.trim(),
         savedItems: state.savedItems
       };
-      localStorage.setItem("mels_verse_versions_v2", JSON.stringify(payload));
+      localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
 
     function loadLocal() {
-      const raw = localStorage.getItem("mels_verse_versions_v2");
+      const raw = localStorage.getItem("mels_verse_versions_v3") || localStorage.getItem("mels_verse_versions_v2");
       if (!raw) return;
       try {
         const data = JSON.parse(raw);
@@ -484,6 +390,41 @@
       } catch (_) {}
     }
 
+    function createSnapshot(emailValue) {
+      return {
+        email: emailValue || "local-only",
+        ref: document.getElementById("refInput").value.trim() || "John 3:16",
+        translations: [...state.order],
+        note: document.getElementById("noteInput").value.trim(),
+        tags: [...state.selectedThemes, ...state.customTags],
+        savedAt: new Date().toLocaleString()
+      };
+    }
+
+    function renderSavedItems() {
+      const out = document.getElementById("savedOutput");
+      if (!state.savedItems.length) {
+        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Click <strong>Save Current Snapshot</strong> or enter an email and click <strong>Save &amp; Stay Updated</strong>.</div>";
+        return;
+      }
+      out.innerHTML = state.savedItems.map((item, idx) => `
+        <div class="saved-card">
+          <strong>${item.ref}</strong> (${(item.translations || []).join(", ")})
+          <p style="margin:6px 0;">${item.note || "No note"}</p>
+          <div class="status">Tags: ${(item.tags || []).join(", ") || "none"} · ${item.email} · ${item.savedAt || ""}</div>
+          <button type="button" class="move-btn" style="margin-top:8px;" onclick="deleteSnapshot(${idx})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteSnapshot(index) {
+      state.savedItems.splice(index, 1);
+      saveLocal();
+      renderSavedItems();
+    }
+    /* === END LOCAL STORAGE & SNAPSHOT LIST === */
+
+    /* === EVENT WIRING & INIT === */
     document.getElementById("lookupBtn").onclick = renderVerses;
     document.getElementById("refInput").addEventListener("keydown", e => {
       if (e.key === "Enter") renderVerses();
@@ -491,37 +432,20 @@
     document.getElementById("translationChecks").onchange = renderVerses;
     document.getElementById("noteInput").oninput = saveLocal;
     document.getElementById("emailInput").oninput = saveLocal;
-
-    function addCustomTag() {
-      const input = document.getElementById("customTagInput");
-      const val = input.value.trim();
-      if (val && !state.customTags.includes(val)) {
-        state.customTags.push(val);
-        input.value = "";
-        renderTags();
-        saveLocal();
-      }
-    }
-
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => {
       if (e.key === "Enter") addCustomTag();
     });
 
-    document.getElementById("listSavedBtn").onclick = () => {
-      const out = document.getElementById("savedOutput");
-      if (!state.savedItems.length) {
-        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Enter an email and click Save &amp; Stay Updated.</div>";
-        return;
-      }
-      out.innerHTML = state.savedItems.map(item => `
-        <div class="saved-card">
-          <strong>${item.ref}</strong> (${(item.translations || []).join(", ")})
-          <p style="margin:6px 0;">${item.note || "No note"}</p>
-          <div class="status">Tags: ${(item.tags || []).join(", ") || "none"} · ${item.email || "local"}</div>
-        </div>
-      `).join("");
+    document.getElementById("saveCurrentBtn").onclick = () => {
+      const email = document.getElementById("emailInput").value.trim();
+      state.savedItems.unshift(createSnapshot(email));
+      saveLocal();
+      renderSavedItems();
+      document.getElementById("saveStatus").textContent = "Saved current snapshot locally.";
     };
+
+    document.getElementById("listSavedBtn").onclick = renderSavedItems;
 
     document.getElementById("saveEmailBtn").onclick = () => {
       const email = document.getElementById("emailInput").value.trim();
@@ -529,15 +453,9 @@
         document.getElementById("saveStatus").textContent = "Please enter a valid email address.";
         return;
       }
-      state.savedItems.unshift({
-        email,
-        ref: document.getElementById("refInput").value.trim(),
-        translations: [...state.order],
-        note: document.getElementById("noteInput").value.trim(),
-        tags: [...state.selectedThemes, ...state.customTags],
-        savedAt: new Date().toISOString()
-      });
+      state.savedItems.unshift(createSnapshot(email));
       saveLocal();
+      renderSavedItems();
       document.getElementById("saveStatus").textContent = `Saved locally for ${email}. Ready to connect Firebase next.`;
     };
 
@@ -547,10 +465,15 @@
       el.style.display = el.style.display === "none" ? "block" : "none";
     };
 
+    window.addEventListener("resize", () => {
+      if (state.order.length) renderVerses();
+    });
+
     loadLocal();
     renderThemes();
-    renderTags();
+    renderCustomTags();
     renderVerses();
+    /* === END EVENT WIRING & INIT === */
   </script>
 </body>
 </html>
