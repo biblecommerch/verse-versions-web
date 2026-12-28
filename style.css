@@ -286,3 +286,13 @@ footer a:hover { text-decoration: underline; }
   .verse-card-text { font-size: calc(0.88rem * var(--body-scale)); line-height: 1.45; }
 }
 /* === END CHIPS, SNAPSHOTS & FOOTER === */
+
+/* Makes the mobile subtitle larger and more even across the row */
+@media (max-width: 600px) {
+  header p {
+    font-size: 1.15rem;
+    line-height: 1.35;
+    max-width: none;
+    text-wrap: balance;
+  }
+}
