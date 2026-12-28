@@ -627,3 +627,30 @@ footer {
     font-size: 11px;
   }
 }
+
+/* Center translation checkboxes */
+.checks,
+#translationChecks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.checks label,
+#translationChecks label {
+  justify-content: center;
+}
+
+/* Right-justify verse references like -- Job 2.10 */
+.verse-card-ref,
+.card-ref,
+.verse-ref,
+.ref,
+.citation,
+cite {
+  display: block;
+  text-align: right;
+  margin-left: auto;
+}
