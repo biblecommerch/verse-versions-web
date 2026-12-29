@@ -4,18 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verse Versions | Mel's Bible Apps</title>
-
   <!-- Loads Google Fonts for headings, body, and accents -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-
   <!-- Connects the shared stylesheet after fonts load -->
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="wrap">
-
     <!-- === HEADER === -->
     <header>
       <h1><em>Verse Versions</em></h1>
@@ -31,7 +28,6 @@
         <input id="refInput" type="text" value="John 3:16" placeholder="Example: John 3:16" />
         <button id="lookupBtn" type="button">Look Up</button>
       </div>
-
       <p style="margin: 14px 0 4px;"><strong>Select which translations to display:</strong></p>
       <div class="checks" id="translationChecks">
         <label><input type="checkbox" value="KJV" checked /> KJV</label>
@@ -41,7 +37,6 @@
         <label><input type="checkbox" value="BBE" /> BBE</label>
         <label><input type="checkbox" value="DRC" /> DRC</label>
       </div>
-
       <div class="grid" id="results"></div>
     </section>
     <!-- === END VERSE LOOKUP & CARDS === -->
@@ -51,17 +46,12 @@
       <h2>📝 Personal Study Notes</h2>
       <p style="margin: 0 0 8px;">Jot down your thoughts and takeaways for <strong id="noteRefLabel">John 3:16</strong>:</p>
       <textarea id="noteInput" rows="4" placeholder="Type your personal insights or observations here..."></textarea>
-
       <p style="margin: 14px 0 4px;"><strong>Tag Note Theme:</strong></p>
       <div class="chips" id="themeChips"></div>
-
-      <p style="margin: 10px 0 4px;"><strong>Your Custom Tags:</strong></p>
-      <div class="chips" id="customTagChips"></div>
-
-      <label for="customTagInput"><strong>Add a tag name:</strong></label>
+      <label for="customTagInput" style="display: block; margin-top: 12px;"><strong>Add your own tag name:</strong></label>
       <div class="row">
-        <input id="customTagInput" type="text" placeholder="Type a tag name and press Enter or click Add Tag" />
-        <button id="addTagBtn" type="button">Add Tag</button>
+        <input id="customTagInput" type="text" placeholder="Type a tag name and press Enter or click Add a tag" />
+        <button id="addTagBtn" type="button">Add a tag</button>
       </div>
     </section>
     <!-- === END STUDY NOTES & TAGS === -->
@@ -73,7 +63,6 @@
         <button id="saveCurrentBtn" type="button" class="move-btn">Save Current Snapshot</button>
       </div>
       <div id="savedOutput"></div>
-
       <p class="status" style="margin-top: 16px;">
         Don't lose your work. Enter your email below to retrieve your progress every time you visit. Plus stay updated on new features, sales and discounts!
       </p>
@@ -93,11 +82,11 @@
       </div>
     </footer>
     <!-- === END FOOTER & PRIVACY === -->
-
   </div>
 
   <script>
     /* === APP DATA & STATE === */
+    // Translation labels, trimmed preset theme tags, and in-memory app state
     const TRANSLATION_NAMES = {
       KJV: "King James Version (KJV)",
       ASV: "American Standard Version (ASV)",
@@ -106,25 +95,33 @@
       BBE: "Bible in Basic English (BBE)",
       DRC: "Douay-Rheims Catholic Bible (DRC)"
     };
-
     const THEMES = [
-      "Faith", "Grace", "Mercy", "Salvation", "Love", "Prayer", "Righteousness",
-      "Truth", "Glory", "Wisdom", "Guidance", "Patience", "Humility", "Discernment",
-      "Peace", "Comfort", "Hope", "Joy", "Strength", "Courage", "Rest", "Refuge",
-      "Healing", "Provision"
+      "Faith",
+      "Grace",
+      "Salvation",
+      "Love",
+      "Prayer",
+      "Wisdom",
+      "Peace",
+      "Comfort",
+      "Hope",
+      "Joy",
+      "Strength",
+      "Courage",
+      "Healing",
+      "Provision"
     ];
-
     const state = {
       order: ["KJV", "ASV", "BSB"],
       selectedThemes: new Set(),
       customTags: [],
       savedItems: []
     };
-
     const bibleCache = {};
     /* === END APP DATA & STATE === */
 
     /* === CSV PARSER & VERSE LOADER === */
+    // Splits quoted CSV lines safely and caches loaded translation maps
     function parseCsvLine(line) {
       const out = [];
       let cur = "";
@@ -148,11 +145,9 @@
       out.push(cur.trim());
       return out;
     }
-
     function normalizeRef(ref) {
       return ref.toLowerCase().replace(/\s+/g, " ").trim();
     }
-
     async function loadTranslation(code) {
       if (bibleCache[code]) return bibleCache[code];
       const res = await fetch(`./${code}.csv`);
@@ -160,16 +155,13 @@
       const text = await res.text();
       const map = {};
       const lines = text.split(/\r?\n/);
-
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
         const cols = parseCsvLine(line);
         if (cols.length < 2) continue;
-
         let ref = "";
         let verseText = "";
-
         if (cols.length >= 4 && !isNaN(parseInt(cols[1], 10)) && !isNaN(parseInt(cols[2], 10))) {
           ref = normalizeRef(`${cols[0]} ${cols[1]}:${cols[2]}`);
           verseText = cols.slice(3).join(", ");
@@ -180,18 +172,17 @@
           ref = normalizeRef(cols[0]);
           verseText = cols.slice(1).join(", ");
         }
-
         if (ref && verseText) {
           map[ref] = verseText.replace(/^"|"$/g, "");
         }
       }
-
       bibleCache[code] = map;
       return map;
     }
     /* === END CSV PARSER & VERSE LOADER === */
 
     /* === SMART MOVE ARROWS & CARD GRID === */
+    // Keeps card order aligned with checked translations and builds grid move arrows
     function syncOrderWithChecks() {
       const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
       state.order = state.order.filter(code => checked.includes(code));
@@ -199,14 +190,12 @@
         if (!state.order.includes(code)) state.order.push(code);
       });
     }
-
     function getColumnsCount() {
       const grid = document.getElementById("results");
       if (!grid) return 1;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
       return Math.max(1, cols);
     }
-
     function moveCard(index, delta) {
       const target = index + delta;
       if (target < 0 || target >= state.order.length) return;
@@ -215,13 +204,11 @@
       state.order[target] = temp;
       renderVerses();
     }
-
     function buildMoveButtons(index, total, cols) {
       const buttons = [];
       const row = Math.floor(index / cols);
       const col = index % cols;
       const lastRow = Math.floor((total - 1) / cols);
-
       // Left / Right within current order
       if (index > 0 && col > 0) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move left">◀</button>`);
@@ -229,7 +216,6 @@
       if (index < total - 1 && col < cols - 1) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move right">▶</button>`);
       }
-
       // Up / Down by one visual row when grid has multiple columns
       if (row > 0 && index - cols >= 0) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${-cols})" title="Move up">▲</button>`);
@@ -237,7 +223,6 @@
       if (row < lastRow && index + cols < total) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${cols})" title="Move down">▼</button>`);
       }
-
       // Single-column fallback so cards can still move up/down on narrow screens
       if (cols === 1) {
         if (index > 0) {
@@ -247,23 +232,19 @@
           buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move down">▼</button>`);
         }
       }
-
       return buttons.join("");
     }
-
     async function renderVerses() {
       syncOrderWithChecks();
       const ref = document.getElementById("refInput").value.trim() || "John 3:16";
       document.getElementById("noteRefLabel").textContent = ref;
       const key = normalizeRef(ref);
       const resultsEl = document.getElementById("results");
-
       if (!state.order.length) {
         resultsEl.innerHTML = "<p class='status'>Check at least one translation above.</p>";
         saveLocal();
         return;
       }
-
       resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
       const loadedMaps = {};
       for (const code of state.order) {
@@ -273,7 +254,6 @@
           loadedMaps[code] = { __error: err.message };
         }
       }
-
       const cols = getColumnsCount();
       const cards = state.order.map((code, i) => {
         const map = loadedMaps[code];
@@ -282,13 +262,9 @@
           body = map.__error;
         } else {
           const found = map[key];
-          body = found
-            ? `"${found}"`
-            : "Verse not found. Check the spelling (example: John 3:16).";
+          body = found ? `"${found}"` : "Verse not found. Check the spelling (example: John 3:16).";
         }
-
         const moveButtons = buildMoveButtons(i, state.order.length, cols);
-
         return `
           <div class="verse-card">
             <div>
@@ -300,16 +276,17 @@
           </div>
         `;
       });
-
       resultsEl.innerHTML = cards.join("");
       saveLocal();
     }
     /* === END SMART MOVE ARROWS & CARD GRID === */
 
     /* === THEME & CUSTOM TAG BUBBLES === */
-    function renderThemes() {
+    // Renders preset themes and removable custom tags together inside #themeChips
+    function renderTags() {
       const container = document.getElementById("themeChips");
       container.innerHTML = "";
+
       THEMES.forEach(theme => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -318,49 +295,60 @@
         btn.onclick = () => {
           if (state.selectedThemes.has(theme)) state.selectedThemes.delete(theme);
           else state.selectedThemes.add(theme);
-          renderThemes();
+          renderTags();
           saveLocal();
         };
         container.appendChild(btn);
       });
-    }
-
-    function renderCustomTags() {
-      const container = document.getElementById("customTagChips");
-      container.innerHTML = "";
-      if (!state.customTags.length) {
-        container.innerHTML = "<span class='status'>No custom tags yet.</span>";
-        return;
-      }
 
       state.customTags.forEach((tag, idx) => {
-        const chip = document.createElement("span");
+        const chip = document.createElement("button");
+        chip.type = "button";
         chip.className = "chip active";
-        chip.innerHTML = `${tag} <button type="button" class="chip-remove" aria-label="Remove ${tag}" title="Remove ${tag}">×</button>`;
-        chip.querySelector(".chip-remove").onclick = () => {
+        chip.style.display = "inline-flex";
+        chip.style.alignItems = "center";
+        chip.style.gap = "6px";
+
+        const label = document.createElement("span");
+        label.textContent = tag;
+
+        const removeBtn = document.createElement("span");
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", `Remove ${tag}`);
+        removeBtn.title = `Remove ${tag}`;
+        removeBtn.style.fontWeight = "700";
+        removeBtn.style.lineHeight = "1";
+
+        chip.appendChild(label);
+        chip.appendChild(removeBtn);
+
+        chip.onclick = () => {
           state.customTags.splice(idx, 1);
-          renderCustomTags();
+          renderTags();
           saveLocal();
         };
+
         container.appendChild(chip);
       });
     }
-
     function addCustomTag() {
       const input = document.getElementById("customTagInput");
       const val = input.value.trim();
       if (!val) return;
-      const exists = state.customTags.some(t => t.toLowerCase() === val.toLowerCase());
-      if (!exists) {
+      const lower = val.toLowerCase();
+      const existsInThemes = THEMES.some(t => t.toLowerCase() === lower);
+      const existsInCustom = state.customTags.some(t => t.toLowerCase() === lower);
+      if (!existsInThemes && !existsInCustom) {
         state.customTags.push(val);
         input.value = "";
-        renderCustomTags();
+        renderTags();
         saveLocal();
       }
     }
     /* === END THEME & CUSTOM TAG BUBBLES === */
 
     /* === LOCAL STORAGE & SNAPSHOT LIST === */
+    // Persists notes, tags, card order, and snapshots in browser localStorage
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
@@ -373,7 +361,6 @@
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
-
     function loadLocal() {
       const raw = localStorage.getItem("mels_verse_versions_v3") || localStorage.getItem("mels_verse_versions_v2");
       if (!raw) return;
@@ -393,7 +380,6 @@
         }
       } catch (_) {}
     }
-
     function createSnapshot(emailValue) {
       return {
         email: emailValue || "local-only",
@@ -404,7 +390,6 @@
         savedAt: new Date().toLocaleString()
       };
     }
-
     function renderSavedItems() {
       const out = document.getElementById("savedOutput");
       if (!state.savedItems.length) {
@@ -420,7 +405,6 @@
         </div>
       `).join("");
     }
-
     function deleteSnapshot(index) {
       state.savedItems.splice(index, 1);
       saveLocal();
@@ -429,18 +413,14 @@
     /* === END LOCAL STORAGE & SNAPSHOT LIST === */
 
     /* === EVENT WIRING & INIT === */
+    // Connects controls, resize handling, and initial render
     document.getElementById("lookupBtn").onclick = renderVerses;
-    document.getElementById("refInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") renderVerses();
-    });
+    document.getElementById("refInput").addEventListener("keydown", e => { if (e.key === "Enter") renderVerses(); });
     document.getElementById("translationChecks").onchange = renderVerses;
     document.getElementById("noteInput").oninput = saveLocal;
     document.getElementById("emailInput").oninput = saveLocal;
     document.getElementById("addTagBtn").onclick = addCustomTag;
-    document.getElementById("customTagInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") addCustomTag();
-    });
-
+    document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
     document.getElementById("saveCurrentBtn").onclick = () => {
       const email = document.getElementById("emailInput").value.trim();
       state.savedItems.unshift(createSnapshot(email));
@@ -448,9 +428,7 @@
       renderSavedItems();
       document.getElementById("saveStatus").textContent = "Saved current snapshot locally.";
     };
-
     document.getElementById("listSavedBtn").onclick = renderSavedItems;
-
     document.getElementById("saveEmailBtn").onclick = () => {
       const email = document.getElementById("emailInput").value.trim();
       if (!email || !email.includes("@")) {
@@ -462,20 +440,14 @@
       renderSavedItems();
       document.getElementById("saveStatus").textContent = `Saved locally for ${email}. Ready to connect Firebase next.`;
     };
-
     document.getElementById("privacyLink").onclick = e => {
       e.preventDefault();
       const el = document.getElementById("privacyText");
       el.style.display = el.style.display === "none" ? "block" : "none";
     };
-
-    window.addEventListener("resize", () => {
-      if (state.order.length) renderVerses();
-    });
-
+    window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
     loadLocal();
-    renderThemes();
-    renderCustomTags();
+    renderTags();
     renderVerses();
     /* === END EVENT WIRING & INIT === */
   </script>
