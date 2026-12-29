@@ -134,7 +134,7 @@
     <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
       <div class="row">
-        <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
+        <button id="listSavedBtn" type="button">Click To Add Curent Verse Layouts, Notes &amp; Tags Below</button>
       </div>
       <div id="savedOutput"></div>
     </section>
@@ -430,28 +430,45 @@
       } catch (_) {}
     }
 
-    function getLayoutsToDisplay() {
+    function getCurrentDraftLayout() {
       const currentRef = document.getElementById("refInput").value.trim() || "John 3:16";
       const currentNote = document.getElementById("noteInput").value.trim();
       const currentTags = [...state.selectedThemes, ...state.customTags];
-      const currentItem = {
-        id: "current",
+      return {
+        id: "draft",
         ref: currentRef,
         translations: [...state.order],
         note: currentNote,
         tags: currentTags,
-        isCurrent: true
+        isDraft: true
       };
-      if (!state.savedItems.length) return [currentItem];
+    }
+
+    function getLayoutsToDisplay() {
+      if (!state.savedItems.length) return [getCurrentDraftLayout()];
       return state.savedItems.map((item, idx) => ({
         id: `saved-${idx}`,
         savedIndex: idx,
-        ref: item.ref || currentRef,
+        ref: item.ref || "John 3:16",
         translations: Array.isArray(item.translations) && item.translations.length ? item.translations : [...state.order],
         note: item.note || "",
         tags: Array.isArray(item.tags) ? item.tags : [],
-        isCurrent: false
+        isDraft: false
       }));
+    }
+
+    function addCurrentLayoutToList() {
+      const draft = getCurrentDraftLayout();
+      state.savedItems.unshift({
+        ref: draft.ref,
+        translations: [...draft.translations],
+        note: draft.note,
+        tags: [...draft.tags]
+      });
+      state.previewOrders = {};
+      state.expandedSavedIndex = "saved-0";
+      saveLocal();
+      renderSavedItems();
     }
 
     function toggleSavedLayout(layoutId) {
@@ -497,11 +514,10 @@
       const layouts = getLayoutsToDisplay();
       const layout = layouts.find(l => l.id === layoutId);
       if (!layout) return;
-      if (layout.isCurrent) {
+      if (layout.isDraft) {
         document.getElementById("noteInput").value = "";
         state.selectedThemes.clear();
         state.customTags = [];
-        state.savedItems = [];
         renderTags();
         saveLocal();
       } else {
@@ -584,7 +600,7 @@
     document.getElementById("noteInput").oninput = saveLocal;
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
-    document.getElementById("listSavedBtn").onclick = renderSavedItems;
+    document.getElementById("listSavedBtn").onclick = addCurrentLayoutToList;
     window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
 
     loadLocal();
