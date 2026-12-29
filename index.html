@@ -60,7 +60,6 @@
     <section class="panel" id="save-section">
       <div class="row" style="margin-top: 0;">
         <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
-        <button id="saveCurrentBtn" type="button" class="move-btn">Save Current Snapshot</button>
       </div>
       <div id="savedOutput"></div>
       <p class="status" style="margin-top: 16px;">
@@ -96,27 +95,10 @@
       DRC: "Douay-Rheims Catholic Bible (DRC)"
     };
     const THEMES = [
-      "Faith",
-      "Grace",
-      "Salvation",
-      "Love",
-      "Prayer",
-      "Wisdom",
-      "Peace",
-      "Comfort",
-      "Hope",
-      "Joy",
-      "Strength",
-      "Courage",
-      "Healing",
-      "Provision"
+      "Faith", "Grace", "Salvation", "Love", "Prayer", "Wisdom", "Peace",
+      "Comfort", "Hope", "Joy", "Strength", "Courage", "Healing", "Provision"
     ];
-    const state = {
-      order: ["KJV", "ASV", "BSB"],
-      selectedThemes: new Set(),
-      customTags: [],
-      savedItems: []
-    };
+    const state = { order: ["KJV", "ASV", "BSB"], selectedThemes: new Set(), customTags: [], savedItems: [] };
     const bibleCache = {};
     /* === END APP DATA & STATE === */
 
@@ -129,12 +111,8 @@
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else { inQuotes = !inQuotes; }
         } else if (ch === "," && !inQuotes) {
           out.push(cur.trim());
           cur = "";
@@ -145,9 +123,11 @@
       out.push(cur.trim());
       return out;
     }
+
     function normalizeRef(ref) {
       return ref.toLowerCase().replace(/\s+/g, " ").trim();
     }
+
     async function loadTranslation(code) {
       if (bibleCache[code]) return bibleCache[code];
       const res = await fetch(`./${code}.csv`);
@@ -186,16 +166,16 @@
     function syncOrderWithChecks() {
       const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
       state.order = state.order.filter(code => checked.includes(code));
-      checked.forEach(code => {
-        if (!state.order.includes(code)) state.order.push(code);
-      });
+      checked.forEach(code => { if (!state.order.includes(code)) state.order.push(code); });
     }
+
     function getColumnsCount() {
       const grid = document.getElementById("results");
       if (!grid) return 1;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
       return Math.max(1, cols);
     }
+
     function moveCard(index, delta) {
       const target = index + delta;
       if (target < 0 || target >= state.order.length) return;
@@ -204,6 +184,7 @@
       state.order[target] = temp;
       renderVerses();
     }
+
     function buildMoveButtons(index, total, cols) {
       const buttons = [];
       const row = Math.floor(index / cols);
@@ -234,6 +215,7 @@
       }
       return buttons.join("");
     }
+
     async function renderVerses() {
       syncOrderWithChecks();
       const ref = document.getElementById("refInput").value.trim() || "John 3:16";
@@ -248,11 +230,8 @@
       resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
       const loadedMaps = {};
       for (const code of state.order) {
-        try {
-          loadedMaps[code] = await loadTranslation(code);
-        } catch (err) {
-          loadedMaps[code] = { __error: err.message };
-        }
+        try { loadedMaps[code] = await loadTranslation(code); }
+        catch (err) { loadedMaps[code] = { __error: err.message }; }
       }
       const cols = getColumnsCount();
       const cards = state.order.map((code, i) => {
@@ -286,7 +265,6 @@
     function renderTags() {
       const container = document.getElementById("themeChips");
       container.innerHTML = "";
-
       THEMES.forEach(theme => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -300,7 +278,6 @@
         };
         container.appendChild(btn);
       });
-
       state.customTags.forEach((tag, idx) => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -308,29 +285,25 @@
         chip.style.display = "inline-flex";
         chip.style.alignItems = "center";
         chip.style.gap = "6px";
-
         const label = document.createElement("span");
         label.textContent = tag;
-
         const removeBtn = document.createElement("span");
         removeBtn.textContent = "×";
         removeBtn.setAttribute("aria-label", `Remove ${tag}`);
         removeBtn.title = `Remove ${tag}`;
         removeBtn.style.fontWeight = "700";
         removeBtn.style.lineHeight = "1";
-
         chip.appendChild(label);
         chip.appendChild(removeBtn);
-
         chip.onclick = () => {
           state.customTags.splice(idx, 1);
           renderTags();
           saveLocal();
         };
-
         container.appendChild(chip);
       });
     }
+
     function addCustomTag() {
       const input = document.getElementById("customTagInput");
       const val = input.value.trim();
@@ -361,6 +334,7 @@
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
+
     function loadLocal() {
       const raw = localStorage.getItem("mels_verse_versions_v3") || localStorage.getItem("mels_verse_versions_v2");
       if (!raw) return;
@@ -380,6 +354,7 @@
         }
       } catch (_) {}
     }
+
     function createSnapshot(emailValue) {
       return {
         email: emailValue || "local-only",
@@ -390,10 +365,11 @@
         savedAt: new Date().toLocaleString()
       };
     }
+
     function renderSavedItems() {
       const out = document.getElementById("savedOutput");
       if (!state.savedItems.length) {
-        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Click <strong>Save Current Snapshot</strong> or enter an email and click <strong>Save &amp; Stay Updated</strong>.</div>";
+        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Enter an email and click <strong>Save &amp; Stay Updated</strong>.</div>";
         return;
       }
       out.innerHTML = state.savedItems.map((item, idx) => `
@@ -405,6 +381,7 @@
         </div>
       `).join("");
     }
+
     function deleteSnapshot(index) {
       state.savedItems.splice(index, 1);
       saveLocal();
@@ -421,13 +398,6 @@
     document.getElementById("emailInput").oninput = saveLocal;
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
-    document.getElementById("saveCurrentBtn").onclick = () => {
-      const email = document.getElementById("emailInput").value.trim();
-      state.savedItems.unshift(createSnapshot(email));
-      saveLocal();
-      renderSavedItems();
-      document.getElementById("saveStatus").textContent = "Saved current snapshot locally.";
-    };
     document.getElementById("listSavedBtn").onclick = renderSavedItems;
     document.getElementById("saveEmailBtn").onclick = () => {
       const email = document.getElementById("emailInput").value.trim();
@@ -446,6 +416,7 @@
       el.style.display = el.style.display === "none" ? "block" : "none";
     };
     window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
+
     loadLocal();
     renderTags();
     renderVerses();
