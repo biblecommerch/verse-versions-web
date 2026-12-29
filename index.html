@@ -10,6 +10,132 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <!-- Connects the shared stylesheet after fonts load -->
   <link rel="stylesheet" href="./style.css" />
+  <style>
+    #save-section .row {
+      width: 100%;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+    #listSavedBtn {
+      width: 100%;
+      flex: 1 1 100%;
+      text-align: center;
+      justify-content: center;
+    }
+    .saved-heading {
+      margin: 14px 0 12px;
+      font-size: 1.5rem;
+      color: #2c4a48;
+    }
+    .saved-layout-card {
+      background: #f7f4ec;
+      border: 1px solid #e3ddd0;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .saved-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #1f2928;
+    }
+    .order-pill {
+      background: #ece7d8;
+      color: #2f5c57;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .saved-note-text {
+      margin: 10px 0;
+      color: #2c2f2e;
+    }
+    .saved-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .saved-tag-pill {
+      background: #ece7d8;
+      color: #3a3d3b;
+      border: 1px solid #d8d1c2;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+    }
+    .full-action-btn {
+      width: 100%;
+      background: #1f4f4c;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .full-action-btn.hide-btn {
+      background: #8c6b3f;
+    }
+    .saved-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .saved-preview-card {
+      background: #ffffff;
+      border: 1px solid #dfd9cc;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .saved-preview-title {
+      font-weight: 700;
+      color: #1f2928;
+      margin-bottom: 8px;
+    }
+    .saved-preview-text {
+      font-style: italic;
+      color: #2c2f2e;
+      margin: 0 0 10px;
+    }
+    .saved-preview-ref {
+      color: #5b6362;
+      font-size: 0.92rem;
+    }
+    .saved-preview-arrows {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .saved-bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) {
+      .saved-bottom-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+    footer.app-footer {
+      text-align: left;
+      margin-top: 8px;
+    }
+    footer.app-footer a {
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -58,7 +184,7 @@
 
     <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
-      <div class="row" style="margin-top: 0;">
+      <div class="row">
         <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
       </div>
       <div id="savedOutput"></div>
@@ -66,7 +192,7 @@
     <!-- === END SAVED SNAPSHOTS === -->
 
     <!-- === FOOTER & PRIVACY === -->
-    <footer>
+    <footer class="app-footer">
       <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">🔒 Privacy Policy</a>
     </footer>
     <!-- === END FOOTER & PRIVACY === -->
@@ -86,7 +212,14 @@
       "Faith", "Grace", "Salvation", "Love", "Prayer", "Wisdom", "Peace",
       "Comfort", "Hope", "Joy", "Strength", "Courage", "Healing", "Provision"
     ];
-    const state = { order: ["KJV", "ASV", "BSB"], selectedThemes: new Set(), customTags: [], savedItems: [] };
+    const state = {
+      order: ["KJV", "ASV", "BSB"],
+      selectedThemes: new Set(),
+      customTags: [],
+      savedItems: [],
+      expandedSavedIndex: null,
+      previewOrders: {}
+    };
     const bibleCache = {};
     /* === END APP DATA & STATE === */
 
@@ -302,7 +435,7 @@
     }
     /* === END THEME & CUSTOM TAG BUBBLES === */
 
-    /* === LOCAL STORAGE & SNAPSHOT LIST === */
+    /* === LOCAL STORAGE & SAVED LAYOUTS === */
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -342,40 +475,174 @@
       } catch (_) {}
     }
 
-    function renderSavedItems() {
-      const out = document.getElementById("savedOutput");
+    function getLayoutsToDisplay() {
       const currentRef = document.getElementById("refInput").value.trim() || "John 3:16";
       const currentNote = document.getElementById("noteInput").value.trim();
       const currentTags = [...state.selectedThemes, ...state.customTags];
-
-      let html = `
-        <div class="saved-card">
-          <strong>Current Layout:</strong> ${escapeHtml(currentRef)} (${escapeHtml(state.order.join(", ") || "none")})
-          <p style="margin:6px 0;">${currentNote ? escapeHtml(currentNote) : "No note"}</p>
-          <div class="status">Tags: ${currentTags.length ? escapeHtml(currentTags.join(", ")) : "none"}</div>
-        </div>
-      `;
-
-      if (state.savedItems.length) {
-        html += state.savedItems.map((item, idx) => `
-          <div class="saved-card">
-            <strong>${escapeHtml(item.ref)}</strong> (${escapeHtml((item.translations || []).join(", "))})
-            <p style="margin:6px 0;">${item.note ? escapeHtml(item.note) : "No note"}</p>
-            <div class="status">Tags: ${escapeHtml((item.tags || []).join(", ") || "none")} · ${escapeHtml(item.savedAt || "")}</div>
-            <button type="button" class="move-btn" style="margin-top:8px;" onclick="deleteSnapshot(${idx})">Delete</button>
-          </div>
-        `).join("");
-      }
-
-      out.innerHTML = html;
+      const currentItem = {
+        id: "current",
+        ref: currentRef,
+        translations: [...state.order],
+        note: currentNote,
+        tags: currentTags,
+        isCurrent: true
+      };
+      if (!state.savedItems.length) return [currentItem];
+      return state.savedItems.map((item, idx) => ({
+        id: `saved-${idx}`,
+        savedIndex: idx,
+        ref: item.ref || currentRef,
+        translations: Array.isArray(item.translations) && item.translations.length ? item.translations : [...state.order],
+        note: item.note || "",
+        tags: Array.isArray(item.tags) ? item.tags : [],
+        isCurrent: false
+      }));
     }
 
-    function deleteSnapshot(index) {
-      state.savedItems.splice(index, 1);
-      saveLocal();
+    function toggleSavedLayout(layoutId) {
+      if (state.expandedSavedIndex === layoutId) {
+        state.expandedSavedIndex = null;
+      } else {
+        state.expandedSavedIndex = layoutId;
+        const layouts = getLayoutsToDisplay();
+        const found = layouts.find(l => l.id === layoutId);
+        if (found && !state.previewOrders[layoutId]) {
+          state.previewOrders[layoutId] = [...found.translations];
+        }
+      }
       renderSavedItems();
     }
-    /* === END LOCAL STORAGE & SNAPSHOT LIST === */
+
+    function movePreviewCard(layoutId, index, delta) {
+      const order = state.previewOrders[layoutId];
+      if (!order) return;
+      const target = index + delta;
+      if (target < 0 || target >= order.length) return;
+      const temp = order[index];
+      order[index] = order[target];
+      order[target] = temp;
+      renderSavedItems();
+    }
+
+    function applyPreviewOrderToTopGrid(layoutId) {
+      const layouts = getLayoutsToDisplay();
+      const layout = layouts.find(l => l.id === layoutId);
+      if (!layout) return;
+      const order = state.previewOrders[layoutId] || layout.translations;
+      document.getElementById("refInput").value = layout.ref;
+      state.order = [...order];
+      document.querySelectorAll("#translationChecks input").forEach(cb => {
+        cb.checked = state.order.includes(cb.value);
+      });
+      renderVerses();
+      document.getElementById("lookup-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function deleteSavedLayout(layoutId) {
+      const layouts = getLayoutsToDisplay();
+      const layout = layouts.find(l => l.id === layoutId);
+      if (!layout) return;
+      if (layout.isCurrent) {
+        document.getElementById("noteInput").value = "";
+        state.selectedThemes.clear();
+        state.customTags = [];
+        renderTags();
+        saveLocal();
+      } else {
+        state.savedItems.splice(layout.savedIndex, 1);
+        saveLocal();
+      }
+      delete state.previewOrders[layoutId];
+      if (state.expandedSavedIndex === layoutId) state.expandedSavedIndex = null;
+      renderSavedItems();
+    }
+
+    async function renderSavedItems() {
+      const out = document.getElementById("savedOutput");
+      const layouts = getLayoutsToDisplay();
+      const expandedLayout = layouts.find(l => l.id === state.expandedSavedIndex);
+      const refKey = normalizeRef(expandedLayout ? expandedLayout.ref : "John 3:16");
+
+      let verseMapByCode = {};
+      if (expandedLayout) {
+        const previewOrder = state.previewOrders[expandedLayout.id] || expandedLayout.translations;
+        for (const code of previewOrder) {
+          try { verseMapByCode[code] = await loadTranslation(code); }
+          catch (err) { verseMapByCode[code] = { __error: err.message }; }
+        }
+      }
+
+      const cardsHtml = layouts.map(layout => {
+        const isExpanded = state.expandedSavedIndex === layout.id;
+        const activeOrder = state.previewOrders[layout.id] || layout.translations;
+        const pillsHtml = activeOrder.length
+          ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>`
+          : "";
+        const tagsHtml = layout.tags.length
+          ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>`
+          : "";
+
+        let expandedHtml = "";
+        if (isExpanded) {
+          const previewCards = activeOrder.map((code, idx) => {
+            const map = verseMapByCode[code] || {};
+            const text = map.__error
+              ? map.__error
+              : (map[refKey] ? `"${map[refKey]}"` : "Verse not found.");
+            const prevBtn = idx > 0
+              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, -1)" title="Move left">◀</button>`
+              : "";
+            const nextBtn = idx < activeOrder.length - 1
+              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, 1)" title="Move right">▶</button>`
+              : "";
+            const upBtn = idx >= 2
+              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, -2)" title="Move up">▲</button>`
+              : "";
+            const downBtn = idx + 2 < activeOrder.length
+              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, 2)" title="Move down">▼</button>`
+              : "";
+            return `
+              <div class="saved-preview-card">
+                <div>
+                  <div class="saved-preview-title">${escapeHtml(TRANSLATION_NAMES[code] || code)}</div>
+                  <p class="saved-preview-text">${escapeHtml(text)}</p>
+                  <div class="saved-preview-ref">— ${escapeHtml(layout.ref)}</div>
+                </div>
+                <div class="saved-preview-arrows">${prevBtn}${nextBtn}${upBtn}${downBtn}</div>
+              </div>
+            `;
+          }).join("");
+
+          expandedHtml = `
+            <div class="saved-preview-grid">${previewCards}</div>
+            <div class="saved-bottom-actions">
+              <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
+              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
+            </div>
+          `;
+        }
+
+        const toggleBtnHtml = isExpanded
+          ? `<button type="button" class="full-action-btn hide-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
+          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
+
+        return `
+          <div class="saved-layout-card">
+            <div class="saved-meta-line">
+              <span>${escapeHtml(layout.ref)}</span>
+              ${pillsHtml}
+            </div>
+            <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
+            ${tagsHtml}
+            ${toggleBtnHtml}
+            ${expandedHtml}
+          </div>
+        `;
+      }).join("");
+
+      out.innerHTML = `<h3 class="saved-heading">📌 Your Saved Verse Versions</h3>${cardsHtml}`;
+    }
+    /* === END LOCAL STORAGE & SAVED LAYOUTS === */
 
     /* === EVENT WIRING & INIT === */
     document.getElementById("lookupBtn").onclick = renderVerses;
