@@ -56,36 +56,24 @@
     </section>
     <!-- === END STUDY NOTES & TAGS === -->
 
-    <!-- === SAVED SNAPSHOTS & EMAIL === -->
+    <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
       <div class="row" style="margin-top: 0;">
         <button id="listSavedBtn" type="button">List Verse Layouts, Notes &amp; Tags Below</button>
       </div>
       <div id="savedOutput"></div>
-      <p class="status" style="margin-top: 16px;">
-        Don't lose your work. Enter your email below to retrieve your progress every time you visit. Plus stay updated on new features, sales and discounts!
-      </p>
-      <div class="row">
-        <input id="emailInput" type="email" placeholder="you@example.com" />
-        <button id="saveEmailBtn" type="button">Save &amp; Stay Updated</button>
-      </div>
-      <div class="status" id="saveStatus">Ready. Local auto-save is active.</div>
     </section>
-    <!-- === END SAVED SNAPSHOTS & EMAIL === -->
+    <!-- === END SAVED SNAPSHOTS === -->
 
     <!-- === FOOTER & PRIVACY === -->
     <footer>
-      <a href="#privacy" id="privacyLink">🔒 Privacy Policy</a>
-      <div id="privacyText" style="display:none; margin-top:8px;">
-        Your notes and layouts save locally in your browser. When Firebase is connected, saved snapshots and emails are used only to restore your study notes and send requested updates.
-      </div>
+      <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">🔒 Privacy Policy</a>
     </footer>
     <!-- === END FOOTER & PRIVACY === -->
   </div>
 
   <script>
     /* === APP DATA & STATE === */
-    // Translation labels, trimmed preset theme tags, and in-memory app state
     const TRANSLATION_NAMES = {
       KJV: "King James Version (KJV)",
       ASV: "American Standard Version (ASV)",
@@ -103,7 +91,6 @@
     /* === END APP DATA & STATE === */
 
     /* === CSV PARSER & VERSE LOADER === */
-    // Splits quoted CSV lines safely and caches loaded translation maps
     function parseCsvLine(line) {
       const out = [];
       let cur = "";
@@ -162,7 +149,6 @@
     /* === END CSV PARSER & VERSE LOADER === */
 
     /* === SMART MOVE ARROWS & CARD GRID === */
-    // Keeps card order aligned with checked translations and builds grid move arrows
     function syncOrderWithChecks() {
       const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
       state.order = state.order.filter(code => checked.includes(code));
@@ -190,21 +176,18 @@
       const row = Math.floor(index / cols);
       const col = index % cols;
       const lastRow = Math.floor((total - 1) / cols);
-      // Left / Right within current order
       if (index > 0 && col > 0) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move left">◀</button>`);
       }
       if (index < total - 1 && col < cols - 1) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move right">▶</button>`);
       }
-      // Up / Down by one visual row when grid has multiple columns
       if (row > 0 && index - cols >= 0) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${-cols})" title="Move up">▲</button>`);
       }
       if (row < lastRow && index + cols < total) {
         buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${cols})" title="Move down">▼</button>`);
       }
-      // Single-column fallback so cards can still move up/down on narrow screens
       if (cols === 1) {
         if (index > 0) {
           buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move up">▲</button>`);
@@ -261,7 +244,6 @@
     /* === END SMART MOVE ARROWS & CARD GRID === */
 
     /* === THEME & CUSTOM TAG BUBBLES === */
-    // Renders preset themes and removable custom tags together inside #themeChips
     function renderTags() {
       const container = document.getElementById("themeChips");
       container.innerHTML = "";
@@ -321,7 +303,14 @@
     /* === END THEME & CUSTOM TAG BUBBLES === */
 
     /* === LOCAL STORAGE & SNAPSHOT LIST === */
-    // Persists notes, tags, card order, and snapshots in browser localStorage
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
@@ -329,7 +318,6 @@
         note: document.getElementById("noteInput").value,
         themes: [...state.selectedThemes],
         customTags: state.customTags,
-        email: document.getElementById("emailInput").value.trim(),
         savedItems: state.savedItems
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
@@ -342,7 +330,6 @@
         const data = JSON.parse(raw);
         if (data.ref) document.getElementById("refInput").value = data.ref;
         if (data.note) document.getElementById("noteInput").value = data.note;
-        if (data.email) document.getElementById("emailInput").value = data.email;
         if (Array.isArray(data.themes)) state.selectedThemes = new Set(data.themes);
         if (Array.isArray(data.customTags)) state.customTags = data.customTags;
         if (Array.isArray(data.savedItems)) state.savedItems = data.savedItems;
@@ -355,31 +342,32 @@
       } catch (_) {}
     }
 
-    function createSnapshot(emailValue) {
-      return {
-        email: emailValue || "local-only",
-        ref: document.getElementById("refInput").value.trim() || "John 3:16",
-        translations: [...state.order],
-        note: document.getElementById("noteInput").value.trim(),
-        tags: [...state.selectedThemes, ...state.customTags],
-        savedAt: new Date().toLocaleString()
-      };
-    }
-
     function renderSavedItems() {
       const out = document.getElementById("savedOutput");
-      if (!state.savedItems.length) {
-        out.innerHTML = "<div class='saved-card'>No saved snapshots yet. Enter an email and click <strong>Save &amp; Stay Updated</strong>.</div>";
-        return;
-      }
-      out.innerHTML = state.savedItems.map((item, idx) => `
+      const currentRef = document.getElementById("refInput").value.trim() || "John 3:16";
+      const currentNote = document.getElementById("noteInput").value.trim();
+      const currentTags = [...state.selectedThemes, ...state.customTags];
+
+      let html = `
         <div class="saved-card">
-          <strong>${item.ref}</strong> (${(item.translations || []).join(", ")})
-          <p style="margin:6px 0;">${item.note || "No note"}</p>
-          <div class="status">Tags: ${(item.tags || []).join(", ") || "none"} · ${item.email} · ${item.savedAt || ""}</div>
-          <button type="button" class="move-btn" style="margin-top:8px;" onclick="deleteSnapshot(${idx})">Delete</button>
+          <strong>Current Layout:</strong> ${escapeHtml(currentRef)} (${escapeHtml(state.order.join(", ") || "none")})
+          <p style="margin:6px 0;">${currentNote ? escapeHtml(currentNote) : "No note"}</p>
+          <div class="status">Tags: ${currentTags.length ? escapeHtml(currentTags.join(", ")) : "none"}</div>
         </div>
-      `).join("");
+      `;
+
+      if (state.savedItems.length) {
+        html += state.savedItems.map((item, idx) => `
+          <div class="saved-card">
+            <strong>${escapeHtml(item.ref)}</strong> (${escapeHtml((item.translations || []).join(", "))})
+            <p style="margin:6px 0;">${item.note ? escapeHtml(item.note) : "No note"}</p>
+            <div class="status">Tags: ${escapeHtml((item.tags || []).join(", ") || "none")} · ${escapeHtml(item.savedAt || "")}</div>
+            <button type="button" class="move-btn" style="margin-top:8px;" onclick="deleteSnapshot(${idx})">Delete</button>
+          </div>
+        `).join("");
+      }
+
+      out.innerHTML = html;
     }
 
     function deleteSnapshot(index) {
@@ -390,31 +378,13 @@
     /* === END LOCAL STORAGE & SNAPSHOT LIST === */
 
     /* === EVENT WIRING & INIT === */
-    // Connects controls, resize handling, and initial render
     document.getElementById("lookupBtn").onclick = renderVerses;
     document.getElementById("refInput").addEventListener("keydown", e => { if (e.key === "Enter") renderVerses(); });
     document.getElementById("translationChecks").onchange = renderVerses;
     document.getElementById("noteInput").oninput = saveLocal;
-    document.getElementById("emailInput").oninput = saveLocal;
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
     document.getElementById("listSavedBtn").onclick = renderSavedItems;
-    document.getElementById("saveEmailBtn").onclick = () => {
-      const email = document.getElementById("emailInput").value.trim();
-      if (!email || !email.includes("@")) {
-        document.getElementById("saveStatus").textContent = "Please enter a valid email address.";
-        return;
-      }
-      state.savedItems.unshift(createSnapshot(email));
-      saveLocal();
-      renderSavedItems();
-      document.getElementById("saveStatus").textContent = `Saved locally for ${email}. Ready to connect Firebase next.`;
-    };
-    document.getElementById("privacyLink").onclick = e => {
-      e.preventDefault();
-      const el = document.getElementById("privacyText");
-      el.style.display = el.style.display === "none" ? "block" : "none";
-    };
     window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
 
     loadLocal();
