@@ -22,10 +22,6 @@
       text-align: center;
       justify-content: center;
     }
-    .saved-heading {
-      margin: 12px 0 10px;
-      font-size: 1.25rem;
-    }
     .saved-layout-card {
       border: 1px solid currentColor;
       border-color: color-mix(in srgb, currentColor 18%, transparent);
@@ -68,37 +64,7 @@
       justify-content: center;
     }
     .saved-preview-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
       margin-top: 12px;
-    }
-    .saved-preview-card {
-      border: 1px solid currentColor;
-      border-color: color-mix(in srgb, currentColor 18%, transparent);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .saved-preview-title {
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .saved-preview-text {
-      font-style: italic;
-      margin: 0 0 8px;
-    }
-    .saved-preview-ref {
-      font-size: 0.9em;
-      opacity: 0.8;
-    }
-    .saved-preview-arrows {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
     }
     .saved-bottom-actions {
       display: grid;
@@ -271,8 +237,8 @@
       checked.forEach(code => { if (!state.order.includes(code)) state.order.push(code); });
     }
 
-    function getColumnsCount() {
-      const grid = document.getElementById("results");
+    function getColumnsCount(gridEl) {
+      const grid = gridEl || document.getElementById("results");
       if (!grid) return 1;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
       return Math.max(1, cols);
@@ -287,39 +253,62 @@
       renderVerses();
     }
 
-    function buildMoveButtons(index, total, cols) {
+    function buildMoveButtons(index, total, cols, onMoveFnName, extraArg) {
       const buttons = [];
       const row = Math.floor(index / cols);
       const col = index % cols;
       const lastRow = Math.floor((total - 1) / cols);
+      const fnName = onMoveFnName || "moveCard";
+      const makeCall = delta => extraArg ? `${fnName}('${extraArg}', ${index}, ${delta})` : `${fnName}(${index}, ${delta})`;
+
       if (index > 0 && col > 0) {
-        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move left">◀</button>`);
+        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move left">◀</button>`);
       }
       if (index < total - 1 && col < cols - 1) {
-        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move right">▶</button>`);
+        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move right">▶</button>`);
       }
       if (row > 0 && index - cols >= 0) {
-        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${-cols})" title="Move up">▲</button>`);
+        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-cols)}" title="Move up">▲</button>`);
       }
       if (row < lastRow && index + cols < total) {
-        buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, ${cols})" title="Move down">▼</button>`);
+        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(cols)}" title="Move down">▼</button>`);
       }
       if (cols === 1) {
         if (index > 0) {
-          buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, -1)" title="Move up">▲</button>`);
+          buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move up">▲</button>`);
         }
         if (index < total - 1) {
-          buttons.push(`<button class="move-btn" type="button" onclick="moveCard(${index}, 1)" title="Move down">▼</button>`);
+          buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move down">▼</button>`);
         }
       }
       return buttons.join("");
+    }
+
+    function buildVerseCardHtml(code, map, ref, moveButtons) {
+      let body = "";
+      if (map && map.__error) {
+        body = map.__error;
+      } else {
+        const key = normalizeRef(ref);
+        const found = map ? map[key] : null;
+        body = found ? `"${found}"` : "Verse not found. Check the spelling (example: John 3:16).";
+      }
+      return `
+        <div class="verse-card">
+          <div>
+            <div class="verse-card-title">${TRANSLATION_NAMES[code] || code}</div>
+            <p class="verse-card-text">${body}</p>
+            <div class="verse-card-ref">— ${escapeHtml(ref)}</div>
+          </div>
+          ${moveButtons ? `<div class="move-bar">${moveButtons}</div>` : ""}
+        </div>
+      `;
     }
 
     async function renderVerses() {
       syncOrderWithChecks();
       const ref = document.getElementById("refInput").value.trim() || "John 3:16";
       document.getElementById("noteRefLabel").textContent = ref;
-      const key = normalizeRef(ref);
       const resultsEl = document.getElementById("results");
       if (!state.order.length) {
         resultsEl.innerHTML = "<p class='status'>Check at least one translation above.</p>";
@@ -332,27 +321,10 @@
         try { loadedMaps[code] = await loadTranslation(code); }
         catch (err) { loadedMaps[code] = { __error: err.message }; }
       }
-      const cols = getColumnsCount();
+      const cols = getColumnsCount(resultsEl);
       const cards = state.order.map((code, i) => {
-        const map = loadedMaps[code];
-        let body = "";
-        if (map.__error) {
-          body = map.__error;
-        } else {
-          const found = map[key];
-          body = found ? `"${found}"` : "Verse not found. Check the spelling (example: John 3:16).";
-        }
-        const moveButtons = buildMoveButtons(i, state.order.length, cols);
-        return `
-          <div class="verse-card">
-            <div>
-              <div class="verse-card-title">${TRANSLATION_NAMES[code] || code}</div>
-              <p class="verse-card-text">${body}</p>
-              <div class="verse-card-ref">— ${ref}</div>
-            </div>
-            ${moveButtons ? `<div class="move-bar">${moveButtons}</div>` : ""}
-          </div>
-        `;
+        const moveButtons = buildMoveButtons(i, state.order.length, cols, "moveCard");
+        return buildVerseCardHtml(code, loadedMaps[code], ref, moveButtons);
       });
       resultsEl.innerHTML = cards.join("");
       saveLocal();
@@ -529,14 +501,15 @@
         document.getElementById("noteInput").value = "";
         state.selectedThemes.clear();
         state.customTags = [];
+        state.savedItems = [];
         renderTags();
         saveLocal();
       } else {
         state.savedItems.splice(layout.savedIndex, 1);
         saveLocal();
       }
-      delete state.previewOrders[layoutId];
-      if (state.expandedSavedIndex === layoutId) state.expandedSavedIndex = null;
+      state.previewOrders = {};
+      state.expandedSavedIndex = null;
       renderSavedItems();
     }
 
@@ -544,9 +517,8 @@
       const out = document.getElementById("savedOutput");
       const layouts = getLayoutsToDisplay();
       const expandedLayout = layouts.find(l => l.id === state.expandedSavedIndex);
-      const refKey = normalizeRef(expandedLayout ? expandedLayout.ref : "John 3:16");
 
-      let verseMapByCode = {};
+      const verseMapByCode = {};
       if (expandedLayout) {
         const previewOrder = state.previewOrders[expandedLayout.id] || expandedLayout.translations;
         for (const code of previewOrder) {
@@ -554,6 +526,8 @@
           catch (err) { verseMapByCode[code] = { __error: err.message }; }
         }
       }
+
+      const topCols = getColumnsCount(document.getElementById("results"));
 
       const cardsHtml = layouts.map(layout => {
         const isExpanded = state.expandedSavedIndex === layout.id;
@@ -568,36 +542,12 @@
         let expandedHtml = "";
         if (isExpanded) {
           const previewCards = activeOrder.map((code, idx) => {
-            const map = verseMapByCode[code] || {};
-            const text = map.__error
-              ? map.__error
-              : (map[refKey] ? `"${map[refKey]}"` : "Verse not found.");
-            const prevBtn = idx > 0
-              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, -1)" title="Move left">◀</button>`
-              : "";
-            const nextBtn = idx < activeOrder.length - 1
-              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, 1)" title="Move right">▶</button>`
-              : "";
-            const upBtn = idx >= 2
-              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, -2)" title="Move up">▲</button>`
-              : "";
-            const downBtn = idx + 2 < activeOrder.length
-              ? `<button type="button" class="move-btn" onclick="movePreviewCard('${layout.id}', ${idx}, 2)" title="Move down">▼</button>`
-              : "";
-            return `
-              <div class="saved-preview-card">
-                <div>
-                  <div class="saved-preview-title">${escapeHtml(TRANSLATION_NAMES[code] || code)}</div>
-                  <p class="saved-preview-text">${escapeHtml(text)}</p>
-                  <div class="saved-preview-ref">— ${escapeHtml(layout.ref)}</div>
-                </div>
-                <div class="saved-preview-arrows">${prevBtn}${nextBtn}${upBtn}${downBtn}</div>
-              </div>
-            `;
+            const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
+            return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
           }).join("");
 
           expandedHtml = `
-            <div class="saved-preview-grid">${previewCards}</div>
+            <div class="grid saved-preview-grid">${previewCards}</div>
             <div class="saved-bottom-actions">
               <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
               <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
@@ -623,7 +573,7 @@
         `;
       }).join("");
 
-      out.innerHTML = `<h3 class="saved-heading">📌 Your Saved Verse Versions</h3>${cardsHtml}`;
+      out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
     /* === END LOCAL STORAGE & SAVED LAYOUTS === */
 
