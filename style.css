@@ -451,9 +451,10 @@ footer {
   .translation-options label,
   .checks label,
   #translationChecks label {
-    font-size: 0.96rem;
-    line-height: 1.15;
-    gap: 5px;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    gap: 2px;
+   padding: 2px 1px;
   }
 
   .row:has(> input[type="text"] + button),
