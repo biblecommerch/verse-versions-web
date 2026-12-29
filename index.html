@@ -134,7 +134,7 @@
     <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
       <div class="row">
-        <button id="listSavedBtn" type="button">Click To Add Curent Verse Layouts, Notes &amp; Tags Below</button>
+        <button id="listSavedBtn" type="button">Add Current Verse Layouts, Notes &amp; Tags Below</button>
       </div>
       <div id="savedOutput"></div>
     </section>
@@ -166,6 +166,7 @@
       selectedThemes: new Set(),
       customTags: [],
       savedItems: [],
+      clearedEmptyList: false,
       expandedSavedIndex: null,
       previewOrders: {}
     };
@@ -343,6 +344,7 @@
         btn.onclick = () => {
           if (state.selectedThemes.has(theme)) state.selectedThemes.delete(theme);
           else state.selectedThemes.add(theme);
+          state.clearedEmptyList = false;
           renderTags();
           saveLocal();
         };
@@ -383,6 +385,7 @@
       const existsInCustom = state.customTags.some(t => t.toLowerCase() === lower);
       if (!existsInThemes && !existsInCustom) {
         state.customTags.push(val);
+        state.clearedEmptyList = false;
         input.value = "";
         renderTags();
         saveLocal();
@@ -406,7 +409,8 @@
         note: document.getElementById("noteInput").value,
         themes: [...state.selectedThemes],
         customTags: state.customTags,
-        savedItems: state.savedItems
+        savedItems: state.savedItems,
+        clearedEmptyList: state.clearedEmptyList
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
@@ -421,6 +425,7 @@
         if (Array.isArray(data.themes)) state.selectedThemes = new Set(data.themes);
         if (Array.isArray(data.customTags)) state.customTags = data.customTags;
         if (Array.isArray(data.savedItems)) state.savedItems = data.savedItems;
+        state.clearedEmptyList = Boolean(data.clearedEmptyList);
         if (Array.isArray(data.order) && data.order.length) {
           state.order = data.order;
           document.querySelectorAll("#translationChecks input").forEach(cb => {
@@ -445,7 +450,9 @@
     }
 
     function getLayoutsToDisplay() {
-      if (!state.savedItems.length) return [getCurrentDraftLayout()];
+      if (!state.savedItems.length) {
+        return state.clearedEmptyList ? [] : [getCurrentDraftLayout()];
+      }
       return state.savedItems.map((item, idx) => ({
         id: `saved-${idx}`,
         savedIndex: idx,
@@ -465,6 +472,7 @@
         note: draft.note,
         tags: [...draft.tags]
       });
+      state.clearedEmptyList = false;
       state.previewOrders = {};
       state.expandedSavedIndex = "saved-0";
       saveLocal();
@@ -515,13 +523,13 @@
       const layout = layouts.find(l => l.id === layoutId);
       if (!layout) return;
       if (layout.isDraft) {
-        document.getElementById("noteInput").value = "";
-        state.selectedThemes.clear();
-        state.customTags = [];
-        renderTags();
+        state.clearedEmptyList = true;
         saveLocal();
       } else {
         state.savedItems.splice(layout.savedIndex, 1);
+        if (state.savedItems.length === 0) {
+          state.clearedEmptyList = true;
+        }
         saveLocal();
       }
       state.previewOrders = {};
@@ -545,49 +553,51 @@
 
       const topCols = getColumnsCount(document.getElementById("results"));
 
-      const cardsHtml = layouts.map(layout => {
-        const isExpanded = state.expandedSavedIndex === layout.id;
-        const activeOrder = state.previewOrders[layout.id] || layout.translations;
-        const pillsHtml = activeOrder.length
-          ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>`
-          : "";
-        const tagsHtml = layout.tags.length
-          ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>`
-          : "";
+      const cardsHtml = layouts.length
+        ? layouts.map(layout => {
+            const isExpanded = state.expandedSavedIndex === layout.id;
+            const activeOrder = state.previewOrders[layout.id] || layout.translations;
+            const pillsHtml = activeOrder.length
+              ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>`
+              : "";
+            const tagsHtml = layout.tags.length
+              ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>`
+              : "";
 
-        let expandedHtml = "";
-        if (isExpanded) {
-          const previewCards = activeOrder.map((code, idx) => {
-            const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
-            return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
-          }).join("");
+            let expandedHtml = "";
+            if (isExpanded) {
+              const previewCards = activeOrder.map((code, idx) => {
+                const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
+                return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
+              }).join("");
 
-          expandedHtml = `
-            <div class="grid saved-preview-grid">${previewCards}</div>
-            <div class="saved-bottom-actions">
-              <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
-              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
-            </div>
-          `;
-        }
+              expandedHtml = `
+                <div class="grid saved-preview-grid">${previewCards}</div>
+                <div class="saved-bottom-actions">
+                  <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
+                  <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
+                </div>
+              `;
+            }
 
-        const toggleBtnHtml = isExpanded
-          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
-          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
+            const toggleBtnHtml = isExpanded
+              ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
+              : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
 
-        return `
-          <div class="saved-layout-card">
-            <div class="saved-meta-line">
-              <span>${escapeHtml(layout.ref)}</span>
-              ${pillsHtml}
-            </div>
-            <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
-            ${tagsHtml}
-            ${toggleBtnHtml}
-            ${expandedHtml}
-          </div>
-        `;
-      }).join("");
+            return `
+              <div class="saved-layout-card">
+                <div class="saved-meta-line">
+                  <span>${escapeHtml(layout.ref)}</span>
+                  ${pillsHtml}
+                </div>
+                <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
+                ${tagsHtml}
+                ${toggleBtnHtml}
+                ${expandedHtml}
+              </div>
+            `;
+          }).join("")
+        : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
 
       out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
@@ -597,7 +607,10 @@
     document.getElementById("lookupBtn").onclick = renderVerses;
     document.getElementById("refInput").addEventListener("keydown", e => { if (e.key === "Enter") renderVerses(); });
     document.getElementById("translationChecks").onchange = renderVerses;
-    document.getElementById("noteInput").oninput = saveLocal;
+    document.getElementById("noteInput").oninput = () => {
+      state.clearedEmptyList = false;
+      saveLocal();
+    };
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
     document.getElementById("listSavedBtn").onclick = addCurrentLayoutToList;
