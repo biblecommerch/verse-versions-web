@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verse Versions | Mel's Bible Apps</title>
-  <!-- Loads Google Fonts for headings, body, and accents -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <!-- Connects the shared stylesheet after fonts load -->
   <link rel="stylesheet" href="./style.css" />
   <style>
     #save-section .row { width: 100%; margin-top: 0; margin-bottom: 14px; }
@@ -26,31 +24,24 @@
 
     /* === CLOUD EMAIL SYNC CARD STYLES === */
     .cloud-sync-box { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 14px; margin: 14px 0 18px; }
-    .cloud-sync-copy { margin: 0 0 10px; font-size: 0.95em; }
     .cloud-sync-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
     @media (max-width: 640px) { .cloud-sync-controls { grid-template-columns: 1fr; } }
-    .cloud-signed-in-bar { display: flex; flex-direction: column; gap: 10px; }
+    .cloud-signed-in-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .cloud-signed-in-label { margin: 0; font-size: 0.95em; }
-    .cloud-signed-in-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 640px) { .cloud-signed-in-actions { grid-template-columns: 1fr; } }
     .cloud-sync-status { margin: 10px 0 0; font-size: 0.9em; opacity: 0.9; }
-
     footer.app-footer { text-align: left; margin-top: 8px; }
     footer.app-footer a { text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- === HEADER === -->
     <header>
       <h1><em>Verse Versions</em></h1>
       <p>Compare and study your favorite verse across multiple translations.</p>
     </header>
-    <!-- === END HEADER === -->
 
-    <!-- === VERSE LOOKUP & CARDS === -->
     <section class="panel" id="lookup-section">
-      <h2>⚖️ Look Up a Verse</h2>
+      <h2>Look Up a Verse</h2>
       <label for="refInput"><strong>Enter Verse Reference:</strong></label>
       <div class="row">
         <input id="refInput" type="text" value="John 3:16" placeholder="Example: John 3:16" />
@@ -67,11 +58,9 @@
       </div>
       <div class="grid" id="results"></div>
     </section>
-    <!-- === END VERSE LOOKUP & CARDS === -->
 
-    <!-- === STUDY NOTES & TAGS === -->
     <section class="panel" id="notes-section">
-      <h2>📝 Personal Study Notes</h2>
+      <h2>Personal Study Notes</h2>
       <p style="margin: 0 0 8px;">Jot down your thoughts and takeaways for <strong id="noteRefLabel">John 3:16</strong>:</p>
       <textarea id="noteInput" rows="4" placeholder="Type your personal insights or observations here..."></textarea>
       <p style="margin: 14px 0 4px;"><strong>Tag Note Theme:</strong></p>
@@ -82,52 +71,37 @@
         <button id="addTagBtn" type="button">Add a tag</button>
       </div>
     </section>
-    <!-- === END STUDY NOTES & TAGS === -->
 
-    <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
-      <!-- Local save button: saves layouts to browser localStorage and renders below -->
+      <!-- Row 1: Single primary button -->
       <div class="row">
-        <button id="listSavedBtn" type="button">Add Current Verse Layouts, Notes &amp; Tags Below</button>
+        <button id="listSavedBtn" type="button">Add Current Verse Translation Displays, Notes, &amp; Tags Below</button>
       </div>
 
-      <!-- === EMAIL CLOUD SYNC BOX (AUTO-LOAD ON SAVE + SIGNED-IN BAR) === -->
+      <!-- Row 2: Email input + Save & Stay Updated (or compact signed-in bar) + single status line below -->
       <div class="cloud-sync-box" id="cloudSyncBox">
         <div id="cloudSignedOutView">
-          <p class="cloud-sync-copy">
-            Don't lose your work. Enter your email below to retrieve your progress every time you visit. Plus stay updated on new features, sales and discounts!
-          </p>
           <div class="cloud-sync-controls">
             <input id="syncEmailInput" type="email" placeholder="you@example.com" autocomplete="email" />
             <button id="saveCloudBtn" type="button">Save &amp; Stay Updated</button>
           </div>
         </div>
-
         <div id="cloudSignedInView" class="cloud-signed-in-bar" style="display: none;">
-          <p class="cloud-signed-in-label">Saved under <strong id="signedInEmailLabel"></strong></p>
-          <div class="cloud-signed-in-actions">
-            <button id="saveChangesCloudBtn" type="button">Save Changes</button>
-            <button id="signOutCloudBtn" type="button">Sign Out</button>
-          </div>
+          <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong></p>
+          <button id="signOutCloudBtn" type="button">Sign Out</button>
         </div>
-
-        <p class="cloud-sync-status" id="cloudSyncStatus">Local browser saves are active. Enter an email to sync across devices.</p>
+        <p class="cloud-sync-status" id="cloudSyncStatus">Enter an email to sync across devices.</p>
       </div>
-      <!-- === END EMAIL CLOUD SYNC BOX === -->
 
       <div id="savedOutput"></div>
     </section>
-    <!-- === END SAVED SNAPSHOTS === -->
 
-    <!-- === FOOTER & PRIVACY === -->
     <footer class="app-footer">
-      <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">🔒 Privacy Policy</a>
+      <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     </footer>
-    <!-- === END FOOTER & PRIVACY === -->
   </div>
 
   <script>
-    /* === APP DATA & STATE === */
     const TRANSLATION_NAMES = {
       KJV: "King James Version (KJV)",
       ASV: "American Standard Version (ASV)",
@@ -136,10 +110,7 @@
       BBE: "Bible in Basic English (BBE)",
       DRC: "Douay-Rheims Catholic Bible (DRC)"
     };
-    const THEMES = [
-      "Faith", "Grace", "Salvation", "Love", "Prayer", "Wisdom", "Peace",
-      "Comfort", "Hope", "Joy", "Strength", "Courage", "Healing", "Provision"
-    ];
+    const THEMES = ["Faith", "Grace", "Salvation", "Love", "Prayer", "Wisdom", "Peace", "Comfort", "Hope", "Joy", "Strength", "Courage", "Healing", "Provision"];
     const state = {
       order: ["KJV", "ASV", "BSB"],
       selectedThemes: new Set(),
@@ -151,28 +122,22 @@
       syncEmail: ""
     };
     const bibleCache = {};
-    /* === END APP DATA & STATE === */
+    let autoSyncTimer = null;
 
-    /* === CSV PARSER & VERSE LOADER === */
     function parseCsvLine(line) {
-      const out = [];
-      let cur = "";
-      let inQuotes = false;
+      const out = []; let cur = ""; let inQuotes = false;
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '"') {
           if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else { inQuotes = !inQuotes; }
-        } else if (ch === "," && !inQuotes) {
-          out.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
+        } else if (ch === "," && !inQuotes) { out.push(cur.trim()); cur = ""; } else { cur += ch; }
       }
       out.push(cur.trim());
       return out;
     }
+
     function normalizeRef(ref) { return ref.toLowerCase().replace(/\s+/g, " ").trim(); }
+
     async function loadTranslation(code) {
       if (bibleCache[code]) return bibleCache[code];
       const res = await fetch(`./${code}.csv`);
@@ -185,37 +150,33 @@
         if (!line) continue;
         const cols = parseCsvLine(line);
         if (cols.length < 2) continue;
-        let ref = "";
-        let verseText = "";
+        let ref = ""; let verseText = "";
         if (cols.length >= 4 && !isNaN(parseInt(cols[1], 10)) && !isNaN(parseInt(cols[2], 10))) {
-          ref = normalizeRef(`${cols[0]} ${cols[1]}:${cols[2]}`);
-          verseText = cols.slice(3).join(", ");
+          ref = normalizeRef(`${cols[0]} ${cols[1]}:${cols[2]}`); verseText = cols.slice(3).join(", ");
         } else if (cols.length >= 5 && !isNaN(parseInt(cols[2], 10)) && !isNaN(parseInt(cols[3], 10))) {
-          ref = normalizeRef(`${cols[1]} ${cols[2]}:${cols[3]}`);
-          verseText = cols.slice(4).join(", ");
+          ref = normalizeRef(`${cols[1]} ${cols[2]}:${cols[3]}`); verseText = cols.slice(4).join(", ");
         } else {
-          ref = normalizeRef(cols[0]);
-          verseText = cols.slice(1).join(", ");
+          ref = normalizeRef(cols[0]); verseText = cols.slice(1).join(", ");
         }
-        if (ref && verseText) { map[ref] = verseText.replace(/^"|"$/g, ""); }
+        if (ref && verseText) map[ref] = verseText.replace(/^"|"$/g, "");
       }
       bibleCache[code] = map;
       return map;
     }
-    /* === END CSV PARSER & VERSE LOADER === */
 
-    /* === SMART MOVE ARROWS & CARD GRID === */
     function syncOrderWithChecks() {
       const checked = [...document.querySelectorAll("#translationChecks input:checked")].map(el => el.value);
       state.order = state.order.filter(code => checked.includes(code));
       checked.forEach(code => { if (!state.order.includes(code)) state.order.push(code); });
     }
+
     function getColumnsCount(gridEl) {
       const grid = gridEl || document.getElementById("results");
       if (!grid) return 1;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
       return Math.max(1, cols);
     }
+
     function moveCard(index, delta) {
       const target = index + delta;
       if (target < 0 || target >= state.order.length) return;
@@ -224,6 +185,7 @@
       state.order[target] = temp;
       renderVerses();
     }
+
     function buildMoveButtons(index, total, cols, onMoveFnName, extraArg) {
       const buttons = [];
       const row = Math.floor(index / cols);
@@ -231,20 +193,22 @@
       const lastRow = Math.floor((total - 1) / cols);
       const fnName = onMoveFnName || "moveCard";
       const makeCall = delta => extraArg ? `${fnName}('${extraArg}', ${index}, ${delta})` : `${fnName}(${index}, ${delta})`;
-      if (index > 0 && col > 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move left">◀</button>`); }
-      if (index < total - 1 && col < cols - 1) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move right">▶</button>`); }
-      if (row > 0 && index - cols >= 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-cols)}" title="Move up">▲</button>`); }
-      if (row < lastRow && index + cols < total) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(cols)}" title="Move down">▼</button>`); }
+      if (index > 0 && col > 0) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move left">◀</button>`);
+      if (index < total - 1 && col < cols - 1) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move right">▶</button>`);
+      if (row > 0 && index - cols >= 0) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-cols)}" title="Move up">▲</button>`);
+      if (row < lastRow && index + cols < total) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(cols)}" title="Move down">▼</button>`);
       if (cols === 1) {
-        if (index > 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move up">▲</button>`); }
-        if (index < total - 1) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move down">▼</button>`); }
+        if (index > 0) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move up">▲</button>`);
+        if (index < total - 1) buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move down">▼</button>`);
       }
       return buttons.join("");
     }
+
     function buildVerseCardHtml(code, map, ref, moveButtons) {
       let body = "";
-      if (map && map.__error) { body = map.__error; }
-      else {
+      if (map && map.__error) {
+        body = map.__error;
+      } else {
         const key = normalizeRef(ref);
         const found = map ? map[key] : null;
         body = found ? `"${found}"` : "Verse not found. Check the spelling (example: John 3:16).";
@@ -254,12 +218,13 @@
           <div>
             <div class="verse-card-title">${TRANSLATION_NAMES[code] || code}</div>
             <p class="verse-card-text">${body}</p>
-            <div class="verse-card-ref">— ${escapeHtml(ref)}</div>
+            <div class="verse-card-ref">- ${escapeHtml(ref)}</div>
           </div>
           ${moveButtons ? `<div class="move-bar">${moveButtons}</div>` : ""}
         </div>
       `;
     }
+
     async function renderVerses() {
       syncOrderWithChecks();
       const ref = document.getElementById("refInput").value.trim() || "John 3:16";
@@ -273,20 +238,21 @@
       resultsEl.innerHTML = "<p class='status'>Loading verses...</p>";
       const loadedMaps = {};
       for (const code of state.order) {
-        try { loadedMaps[code] = await loadTranslation(code); }
-        catch (err) { loadedMaps[code] = { __error: err.message }; }
+        try { loadedMaps[code] = await loadTranslation(code); } catch (err) { loadedMaps[code] = { __error: err.message }; }
       }
       const cols = getColumnsCount(resultsEl);
-      const cards = state.order.map((code, i) => {
-        const moveButtons = buildMoveButtons(i, state.order.length, cols, "moveCard");
-        return buildVerseCardHtml(code, loadedMaps[code], ref, moveButtons);
-      });
-      resultsEl.innerHTML = cards.join("");
+      resultsEl.innerHTML = state.order.map((code, i) => buildVerseCardHtml(code, loadedMaps[code], ref, buildMoveButtons(i, state.order.length, cols, "moveCard"))).join("");
       saveLocal();
     }
-    /* === END SMART MOVE ARROWS & CARD GRID === */
 
-    /* === THEME & CUSTOM TAG BUBBLES === */
+    function scheduleAutoSync() {
+      if (!state.syncEmail || !isValidEmail(state.syncEmail) || !window.melCloudSync) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        window.melCloudSync.replaceCloudItems(state.syncEmail);
+      }, 800);
+    }
+
     function renderTags() {
       const container = document.getElementById("themeChips");
       container.innerHTML = "";
@@ -296,11 +262,11 @@
         btn.className = "chip" + (state.selectedThemes.has(theme) ? " active" : "");
         btn.textContent = theme;
         btn.onclick = () => {
-          if (state.selectedThemes.has(theme)) state.selectedThemes.delete(theme);
-          else state.selectedThemes.add(theme);
+          if (state.selectedThemes.has(theme)) state.selectedThemes.delete(theme); else state.selectedThemes.add(theme);
           state.clearedEmptyList = false;
           renderTags();
           saveLocal();
+          scheduleAutoSync();
         };
         container.appendChild(btn);
       });
@@ -316,19 +282,19 @@
         const removeBtn = document.createElement("span");
         removeBtn.textContent = "×";
         removeBtn.setAttribute("aria-label", `Remove ${tag}`);
-        removeBtn.title = `Remove ${tag}`;
         removeBtn.style.fontWeight = "700";
-        removeBtn.style.lineHeight = "1";
         chip.appendChild(label);
         chip.appendChild(removeBtn);
         chip.onclick = () => {
           state.customTags.splice(idx, 1);
           renderTags();
           saveLocal();
+          scheduleAutoSync();
         };
         container.appendChild(chip);
       });
     }
+
     function addCustomTag() {
       const input = document.getElementById("customTagInput");
       const val = input.value.trim();
@@ -342,28 +308,21 @@
         input.value = "";
         renderTags();
         saveLocal();
+        scheduleAutoSync();
       }
     }
-    /* === END THEME & CUSTOM TAG BUBBLES === */
 
-    /* === LOCAL STORAGE & SAVED LAYOUTS === */
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-    function normalizeEmail(raw) {
-      return String(raw || "").trim().toLowerCase();
-    }
-    function isValidEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
+
+    function normalizeEmail(raw) { return String(raw || "").trim().toLowerCase(); }
+    function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
     function setCloudStatus(message) {
       const el = document.getElementById("cloudSyncStatus");
       if (el) el.textContent = message;
     }
+
     function renderCloudAuthView() {
       const signedOutView = document.getElementById("cloudSignedOutView");
       const signedInView = document.getElementById("cloudSignedInView");
@@ -373,6 +332,7 @@
       if (signedInView) signedInView.style.display = hasEmail ? "flex" : "none";
       if (label) label.textContent = state.syncEmail || "";
     }
+
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
@@ -386,6 +346,7 @@
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
+
     function loadLocal() {
       const raw = localStorage.getItem("mels_verse_versions_v3") || localStorage.getItem("mels_verse_versions_v2");
       if (!raw) return;
@@ -408,14 +369,20 @@
         }
       } catch (_) {}
     }
+
     function getCurrentDraftLayout() {
-      const currentRef = document.getElementById("refInput").value.trim() || "John 3:16";
-      const currentNote = document.getElementById("noteInput").value.trim();
-      const currentTags = [...state.selectedThemes, ...state.customTags];
-      return { id: "draft", ref: currentRef, translations: [...state.order], note: currentNote, tags: currentTags, isDraft: true };
+      return {
+        id: "draft",
+        ref: document.getElementById("refInput").value.trim() || "John 3:16",
+        translations: [...state.order],
+        note: document.getElementById("noteInput").value.trim(),
+        tags: [...state.selectedThemes, ...state.customTags],
+        isDraft: true
+      };
     }
+
     function getLayoutsToDisplay() {
-      if (!state.savedItems.length) { return state.clearedEmptyList ? [] : [getCurrentDraftLayout()]; }
+      if (!state.savedItems.length) return state.clearedEmptyList ? [] : [getCurrentDraftLayout()];
       return state.savedItems.map((item, idx) => ({
         id: `saved-${idx}`,
         savedIndex: idx,
@@ -426,34 +393,31 @@
         isDraft: false
       }));
     }
+
     function addCurrentLayoutToList() {
       const draft = getCurrentDraftLayout();
-      state.savedItems.unshift({
-        ref: draft.ref,
-        translations: [...draft.translations],
-        note: draft.note,
-        tags: [...draft.tags]
-      });
+      state.savedItems.unshift({ ref: draft.ref, translations: [...draft.translations], note: draft.note, tags: [...draft.tags] });
       state.clearedEmptyList = false;
       state.previewOrders = {};
       state.expandedSavedIndex = "saved-0";
       saveLocal();
       renderSavedItems();
       if (window.melCloudSync && state.syncEmail) {
-        window.melCloudSync.syncAndLoad(state.syncEmail);
+        window.melCloudSync.replaceCloudItems(state.syncEmail);
       }
     }
+
     function toggleSavedLayout(layoutId) {
       if (state.expandedSavedIndex === layoutId) {
         state.expandedSavedIndex = null;
       } else {
         state.expandedSavedIndex = layoutId;
-        const layouts = getLayoutsToDisplay();
-        const found = layouts.find(l => l.id === layoutId);
-        if (found && !state.previewOrders[layoutId]) { state.previewOrders[layoutId] = [...found.translations]; }
+        const found = getLayoutsToDisplay().find(l => l.id === layoutId);
+        if (found && !state.previewOrders[layoutId]) state.previewOrders[layoutId] = [...found.translations];
       }
       renderSavedItems();
     }
+
     function movePreviewCard(layoutId, index, delta) {
       const order = state.previewOrders[layoutId];
       if (!order) return;
@@ -464,9 +428,9 @@
       order[target] = temp;
       renderSavedItems();
     }
+
     function applyPreviewOrderToTopGrid(layoutId) {
-      const layouts = getLayoutsToDisplay();
-      const layout = layouts.find(l => l.id === layoutId);
+      const layout = getLayoutsToDisplay().find(l => l.id === layoutId);
       if (!layout) return;
       const order = state.previewOrders[layoutId] || layout.translations;
       document.getElementById("refInput").value = layout.ref;
@@ -475,25 +439,24 @@
       renderVerses();
       document.getElementById("lookup-section").scrollIntoView({ behavior: "smooth" });
     }
+
     function deleteSavedLayout(layoutId) {
-      const layouts = getLayoutsToDisplay();
-      const layout = layouts.find(l => l.id === layoutId);
+      const layout = getLayoutsToDisplay().find(l => l.id === layoutId);
       if (!layout) return;
       if (layout.isDraft) {
         state.clearedEmptyList = true;
         saveLocal();
       } else {
         state.savedItems.splice(layout.savedIndex, 1);
-        if (state.savedItems.length === 0) { state.clearedEmptyList = true; }
+        if (state.savedItems.length === 0) state.clearedEmptyList = true;
         saveLocal();
-        if (window.melCloudSync && state.syncEmail) {
-          window.melCloudSync.replaceCloudItems(state.syncEmail);
-        }
+        if (window.melCloudSync && state.syncEmail) window.melCloudSync.replaceCloudItems(state.syncEmail);
       }
       state.previewOrders = {};
       state.expandedSavedIndex = null;
       renderSavedItems();
     }
+
     async function renderSavedItems() {
       const out = document.getElementById("savedOutput");
       const layouts = getLayoutsToDisplay();
@@ -502,39 +465,32 @@
       if (expandedLayout) {
         const previewOrder = state.previewOrders[expandedLayout.id] || expandedLayout.translations;
         for (const code of previewOrder) {
-          try { verseMapByCode[code] = await loadTranslation(code); }
-          catch (err) { verseMapByCode[code] = { __error: err.message }; }
+          try { verseMapByCode[code] = await loadTranslation(code); } catch (err) { verseMapByCode[code] = { __error: err.message }; }
         }
       }
       const topCols = getColumnsCount(document.getElementById("results"));
       const cardsHtml = layouts.length ? layouts.map(layout => {
         const isExpanded = state.expandedSavedIndex === layout.id;
         const activeOrder = state.previewOrders[layout.id] || layout.translations;
-        const pillsHtml = activeOrder.length ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>` : "";
+        const pillsHtml = activeOrder.length ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" -> ")}</span>` : "";
         const tagsHtml = layout.tags.length ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>` : "";
         let expandedHtml = "";
         if (isExpanded) {
-          const previewCards = activeOrder.map((code, idx) => {
-            const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
-            return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
-          }).join("");
+          const previewCards = activeOrder.map((code, idx) => buildVerseCardHtml(code, verseMapByCode[code], layout.ref, buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id))).join("");
           expandedHtml = `
             <div class="grid saved-preview-grid">${previewCards}</div>
             <div class="saved-bottom-actions">
               <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
-              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
+              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">Delete</button>
             </div>
           `;
         }
         const toggleBtnHtml = isExpanded
-          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
-          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
+          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">Hide This Card Layout</button>`
+          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">Load This Card Layout</button>`;
         return `
           <div class="saved-layout-card">
-            <div class="saved-meta-line">
-              <span>${escapeHtml(layout.ref)}</span>
-              ${pillsHtml}
-            </div>
+            <div class="saved-meta-line"><span>${escapeHtml(layout.ref)}</span> ${pillsHtml}</div>
             <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
             ${tagsHtml}
             ${toggleBtnHtml}
@@ -542,21 +498,22 @@
           </div>
         `;
       }).join("") : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
-      out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
+      out.innerHTML = `<h2>Your Verse Versions</h2>${cardsHtml}`;
     }
-    /* === END LOCAL STORAGE & SAVED LAYOUTS === */
 
-    /* === EVENT WIRING & INIT === */
     document.getElementById("lookupBtn").onclick = renderVerses;
     document.getElementById("refInput").addEventListener("keydown", e => { if (e.key === "Enter") renderVerses(); });
     document.getElementById("translationChecks").onchange = renderVerses;
-    document.getElementById("noteInput").oninput = () => { state.clearedEmptyList = false; saveLocal(); };
+    document.getElementById("noteInput").oninput = () => {
+      state.clearedEmptyList = false;
+      saveLocal();
+      scheduleAutoSync();
+    };
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
     document.getElementById("listSavedBtn").onclick = addCurrentLayoutToList;
     window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
 
-    // Save & Stay Updated: saves/merges with Firestore and renders saved layouts right away
     document.getElementById("saveCloudBtn").onclick = async () => {
       const email = normalizeEmail(document.getElementById("syncEmailInput").value);
       if (!isValidEmail(email)) {
@@ -573,21 +530,23 @@
       await window.melCloudSync.syncAndLoad(email);
     };
 
-    // Save Changes: pushes current edits and verifies in Firestore
-    document.getElementById("saveChangesCloudBtn").onclick = async () => {
-      if (!state.syncEmail || !isValidEmail(state.syncEmail)) return;
-      if (!window.melCloudSync) return;
-      await window.melCloudSync.replaceCloudItems(state.syncEmail);
-    };
-
-    // Sign Out: clears active email on this browser without deleting saved layouts
     document.getElementById("signOutCloudBtn").onclick = () => {
-      const prevEmail = state.syncEmail;
+      clearTimeout(autoSyncTimer);
       state.syncEmail = "";
+      state.selectedThemes = new Set();
+      state.customTags = [];
+      state.savedItems = [];
+      state.clearedEmptyList = true;
+      state.expandedSavedIndex = null;
+      state.previewOrders = {};
       document.getElementById("syncEmailInput").value = "";
-      saveLocal();
+      document.getElementById("noteInput").value = "";
+      localStorage.removeItem("mels_verse_versions_v3");
+      localStorage.removeItem("mels_verse_versions_v2");
       renderCloudAuthView();
-      setCloudStatus(`Signed out of ${prevEmail}. Your local saves are still here.`);
+      renderTags();
+      renderSavedItems();
+      setCloudStatus("Signed out. Enter an email to sync across devices.");
     };
 
     loadLocal();
@@ -595,20 +554,11 @@
     renderTags();
     renderVerses();
     renderSavedItems();
-    /* === END EVENT WIRING & INIT === */
   </script>
 
-  <!-- === FIREBASE CLOUD SYNC (MERGE + READ-AFTER-WRITE VERIFY) === -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     const firebaseConfig = {
       apiKey: "AIzaSyBkT5Ad-YQQsm55tPkTiI5nyzZXkNcCMIA",
       authDomain: "mels-goods-apps.firebaseapp.com",
@@ -618,14 +568,11 @@
       appId: "1:78151578101:web:ac9a0daacc99a22b5830bc",
       measurementId: "G-JH7XE64LWW"
     };
-
     const COLLECTION_NAME = "verse_versions_users";
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    function emailToDocId(email) {
-      return encodeURIComponent(normalizeEmail(email));
-    }
+    function emailToDocId(email) { return encodeURIComponent(normalizeEmail(email)); }
 
     function layoutSignature(item) {
       const ref = normalizeRef(item && item.ref ? item.ref : "");
@@ -663,11 +610,8 @@
         const clean = String(tag || "").trim();
         if (!clean) return;
         const matchedTheme = themeLookup.get(clean.toLowerCase());
-        if (matchedTheme) {
-          themeSet.add(matchedTheme);
-        } else if (!custom.some(c => c.toLowerCase() === clean.toLowerCase())) {
-          custom.push(clean);
-        }
+        if (matchedTheme) themeSet.add(matchedTheme);
+        else if (!custom.some(c => c.toLowerCase() === clean.toLowerCase())) custom.push(clean);
       });
       return { themeSet, custom };
     }
@@ -675,18 +619,15 @@
     async function syncAndLoad(email) {
       const cleanEmail = normalizeEmail(email);
       if (!db || !isValidEmail(cleanEmail)) return;
-
-      setCloudStatus("Saving, merging, and loading your saves...");
+      setCloudStatus("Syncing...");
       try {
         const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
         const existingSnap = await getDoc(docRef);
         const existingData = existingSnap.exists() ? existingSnap.data() : {};
         const existingItems = Array.isArray(existingData.savedItems) ? existingData.savedItems : [];
-
         const mergedItems = mergeLayouts(state.savedItems, existingItems);
         const mergedCustomTags = [...new Set([...(existingData.customTags || []), ...state.customTags])];
         const currentNote = document.getElementById("noteInput").value.trim() || existingData.studyNotes || "";
-
         await setDoc(docRef, {
           email: cleanEmail,
           siteUpdates: true,
@@ -695,16 +636,13 @@
           customTags: mergedCustomTags,
           updatedAt: serverTimestamp()
         }, { merge: true });
-
         const verifySnap = await getDoc(docRef);
         const verifiedData = verifySnap.exists() ? verifySnap.data() : {};
         const verifiedItems = Array.isArray(verifiedData.savedItems) ? verifiedData.savedItems : [];
-
         state.savedItems = verifiedItems;
         state.clearedEmptyList = verifiedItems.length === 0;
         state.previewOrders = {};
         state.expandedSavedIndex = verifiedItems.length ? "saved-0" : null;
-
         if (typeof verifiedData.studyNotes === "string" && verifiedData.studyNotes.trim()) {
           document.getElementById("noteInput").value = verifiedData.studyNotes;
         }
@@ -712,7 +650,6 @@
         const split = splitTagsForUi(firstTags);
         state.selectedThemes = split.themeSet;
         state.customTags = [...new Set([...(Array.isArray(verifiedData.customTags) ? verifiedData.customTags : []), ...split.custom])];
-
         saveLocal();
         renderCloudAuthView();
         renderTags();
@@ -726,7 +663,7 @@
     async function replaceCloudItems(email) {
       const cleanEmail = normalizeEmail(email);
       if (!db || !isValidEmail(cleanEmail)) return;
-      setCloudStatus("Saving changes...");
+      setCloudStatus("Syncing...");
       try {
         const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
         const currentNote = document.getElementById("noteInput").value;
@@ -738,12 +675,9 @@
           customTags: state.customTags,
           updatedAt: serverTimestamp()
         }, { merge: true });
-
         const verifySnap = await getDoc(docRef);
-        const verifiedCount = verifySnap.exists() && Array.isArray(verifySnap.data().savedItems)
-          ? verifySnap.data().savedItems.length
-          : 0;
-        setCloudStatus(`Saved ${verifiedCount} layout(s) under ${cleanEmail}.`);
+        const verifiedCount = verifySnap.exists() && Array.isArray(verifySnap.data().savedItems) ? verifySnap.data().savedItems.length : 0;
+        setCloudStatus(`Synced and loaded ${verifiedCount} saved layout(s) for ${cleanEmail}.`);
       } catch (err) {
         setCloudStatus(`Could not save right now. Please try again. (${err.message || "Firestore check failed"})`);
       }
@@ -751,6 +685,5 @@
 
     window.melCloudSync = { syncCurrentState: syncAndLoad, syncAndLoad, replaceCloudItems };
   </script>
-  <!-- === END FIREBASE CLOUD SYNC === -->
 </body>
 </html>
