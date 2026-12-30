@@ -24,7 +24,7 @@
 
     /* === CLOUD EMAIL SYNC CARD STYLES === */
     .cloud-sync-box { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 14px; margin: 14px 0 18px; }
-    .cloud-sync-copy { margin: 0 0 10px; font-size: 0.92em; opacity: 0.92; }
+    .cloud-sync-copy { margin: 10px 0 0; font-size: 0.92em; opacity: 0.92; }
     .cloud-sync-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
     @media (max-width: 640px) { .cloud-sync-controls { grid-template-columns: 1fr; } }
     .cloud-signed-in-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -76,23 +76,23 @@
     <section class="panel" id="save-section">
       <!-- Row 1: Single primary button -->
       <div class="row">
-        <button id="listSavedBtn" type="button">Add Current Verse Translation Displays, Notes, &amp; Tags Below</button>
+        <button id="listSavedBtn" type="button">Add Current Displays, Notes &amp; Tags Below</button>
       </div>
 
-      <!-- Row 2: Email input + Save & Stay Updated (or compact signed-in bar) + single status line below -->
+      <!-- Row 2: Email input + Save & Stay Updated (or compact signed-in bar) + copy below -->
       <div class="cloud-sync-box" id="cloudSyncBox">
         <div id="cloudSignedOutView">
-          <p class="cloud-sync-copy">Don't lose your work. Enter your email below to retrieve your progress everytime you visit. Plus stay updated on new features, sales and discounts!</p>
           <div class="cloud-sync-controls">
             <input id="syncEmailInput" type="email" placeholder="you@example.com" autocomplete="email" />
             <button id="saveCloudBtn" type="button">Save &amp; Stay Updated</button>
           </div>
+          <p class="cloud-sync-copy">Don't lose your work. Enter your email to retrieve your progress every time you visit and sync across devices. Plus stay updated on new features and sales!</p>
         </div>
         <div id="cloudSignedInView" class="cloud-signed-in-bar" style="display: none;">
           <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong> - your progress is saved and synced.</p>
           <button id="signOutCloudBtn" type="button">Sign Out</button>
         </div>
-        <p class="cloud-sync-status" id="cloudSyncStatus">Enter an email to sync across devices.</p>
+        <p class="cloud-sync-status" id="cloudSyncStatus" style="display: none;"></p>
       </div>
 
       <div id="savedOutput"></div>
@@ -323,7 +323,14 @@
     function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
     function setCloudStatus(message) {
       const el = document.getElementById("cloudSyncStatus");
-      if (el) el.textContent = message;
+      if (!el) return;
+      if (!message) {
+        el.textContent = "";
+        el.style.display = "none";
+      } else {
+        el.textContent = message;
+        el.style.display = "block";
+      }
     }
 
     function renderCloudAuthView() {
@@ -512,7 +519,7 @@
             ${expandedHtml}
           </div>
         `;
-      }).join("") : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
+      }).join("") : `<p class="status">No displays, notes, or tags saved yet. Use the button above to add them.</p>`;
       out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
 
@@ -562,7 +569,7 @@
       renderCloudAuthView();
       renderTags();
       renderSavedItems();
-      setCloudStatus("Enter an email to sync across devices.");
+      setCloudStatus("");
     };
 
     loadLocal();
@@ -635,7 +642,7 @@
     async function syncAndLoad(email) {
       const cleanEmail = normalizeEmail(email);
       if (!db || !isValidEmail(cleanEmail)) return;
-      setCloudStatus("Syncing...");
+      setCloudStatus("");
       try {
         const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
         const existingSnap = await getDoc(docRef);
@@ -672,7 +679,7 @@
         renderCloudAuthView();
         renderTags();
         await renderSavedItems();
-        setCloudStatus(`Synced and loaded ${verifiedItems.length} saved layout(s) for ${cleanEmail}.`);
+        setCloudStatus("");
       } catch (err) {
         setCloudStatus(`Could not save right now. Please try again. (${err.message || "Firestore check failed"})`);
       }
@@ -681,7 +688,6 @@
     async function replaceCloudItems(email) {
       const cleanEmail = normalizeEmail(email);
       if (!db || !isValidEmail(cleanEmail)) return;
-      setCloudStatus("Syncing...");
       try {
         const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
         const currentNote = document.getElementById("noteInput").value;
@@ -693,9 +699,7 @@
           customTags: state.customTags,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        const verifySnap = await getDoc(docRef);
-        const verifiedCount = verifySnap.exists() && Array.isArray(verifySnap.data().savedItems) ? verifySnap.data().savedItems.length : 0;
-        setCloudStatus(`Synced and loaded ${verifiedCount} saved layout(s) for ${cleanEmail}.`);
+        setCloudStatus("");
       } catch (err) {
         setCloudStatus(`Could not save right now. Please try again. (${err.message || "Firestore check failed"})`);
       }
