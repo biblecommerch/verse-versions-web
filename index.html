@@ -24,6 +24,7 @@
 
     /* === CLOUD EMAIL SYNC CARD STYLES === */
     .cloud-sync-box { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 14px; margin: 14px 0 18px; }
+    .cloud-sync-copy { margin: 0 0 10px; font-size: 0.92em; opacity: 0.92; }
     .cloud-sync-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
     @media (max-width: 640px) { .cloud-sync-controls { grid-template-columns: 1fr; } }
     .cloud-signed-in-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -41,7 +42,7 @@
     </header>
 
     <section class="panel" id="lookup-section">
-      <h2>Look Up a Verse</h2>
+      <h2>⚖️ Look Up a Verse</h2>
       <label for="refInput"><strong>Enter Verse Reference:</strong></label>
       <div class="row">
         <input id="refInput" type="text" value="John 3:16" placeholder="Example: John 3:16" />
@@ -60,7 +61,7 @@
     </section>
 
     <section class="panel" id="notes-section">
-      <h2>Personal Study Notes</h2>
+      <h2>📝 Personal Study Notes</h2>
       <p style="margin: 0 0 8px;">Jot down your thoughts and takeaways for <strong id="noteRefLabel">John 3:16</strong>:</p>
       <textarea id="noteInput" rows="4" placeholder="Type your personal insights or observations here..."></textarea>
       <p style="margin: 14px 0 4px;"><strong>Tag Note Theme:</strong></p>
@@ -81,13 +82,14 @@
       <!-- Row 2: Email input + Save & Stay Updated (or compact signed-in bar) + single status line below -->
       <div class="cloud-sync-box" id="cloudSyncBox">
         <div id="cloudSignedOutView">
+          <p class="cloud-sync-copy">Don't lose your work. Enter your email below to retrieve your progress everytime you visit. Plus stay updated on new features, sales and discounts!</p>
           <div class="cloud-sync-controls">
             <input id="syncEmailInput" type="email" placeholder="you@example.com" autocomplete="email" />
             <button id="saveCloudBtn" type="button">Save &amp; Stay Updated</button>
           </div>
         </div>
         <div id="cloudSignedInView" class="cloud-signed-in-bar" style="display: none;">
-          <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong></p>
+          <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong> - your progress is saved and synced.</p>
           <button id="signOutCloudBtn" type="button">Sign Out</button>
         </div>
         <p class="cloud-sync-status" id="cloudSyncStatus">Enter an email to sync across devices.</p>
@@ -97,7 +99,7 @@
     </section>
 
     <footer class="app-footer">
-      <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      <a href="https://melsgoods.com/pages/apps-privacy" id="privacyLink" target="_blank" rel="noopener noreferrer">🔒 Privacy Policy</a>
     </footer>
   </div>
 
@@ -116,6 +118,7 @@
       selectedThemes: new Set(),
       customTags: [],
       savedItems: [],
+      pendingGuestItems: [],
       clearedEmptyList: false,
       expandedSavedIndex: null,
       previewOrders: {},
@@ -341,6 +344,7 @@
         themes: [...state.selectedThemes],
         customTags: state.customTags,
         savedItems: state.savedItems,
+        pendingGuestItems: state.pendingGuestItems,
         clearedEmptyList: state.clearedEmptyList,
         syncEmail: state.syncEmail
       };
@@ -357,6 +361,7 @@
         if (Array.isArray(data.themes)) state.selectedThemes = new Set(data.themes);
         if (Array.isArray(data.customTags)) state.customTags = data.customTags;
         if (Array.isArray(data.savedItems)) state.savedItems = data.savedItems;
+        if (Array.isArray(data.pendingGuestItems)) state.pendingGuestItems = data.pendingGuestItems;
         state.clearedEmptyList = Boolean(data.clearedEmptyList);
         if (data.syncEmail) {
           state.syncEmail = normalizeEmail(data.syncEmail);
@@ -372,37 +377,48 @@
 
     function getCurrentDraftLayout() {
       return {
-        id: "draft",
         ref: document.getElementById("refInput").value.trim() || "John 3:16",
         translations: [...state.order],
         note: document.getElementById("noteInput").value.trim(),
-        tags: [...state.selectedThemes, ...state.customTags],
-        isDraft: true
+        tags: [...state.selectedThemes, ...state.customTags]
       };
     }
 
     function getLayoutsToDisplay() {
-      if (!state.savedItems.length) return state.clearedEmptyList ? [] : [getCurrentDraftLayout()];
-      return state.savedItems.map((item, idx) => ({
-        id: `saved-${idx}`,
-        savedIndex: idx,
+      const isSignedIn = Boolean(state.syncEmail && isValidEmail(state.syncEmail));
+      const source = isSignedIn ? state.savedItems : state.pendingGuestItems;
+      return source.map((item, idx) => ({
+        id: `${isSignedIn ? "saved" : "guest"}-${idx}`,
+        index: idx,
+        isGuest: !isSignedIn,
         ref: item.ref || "John 3:16",
         translations: Array.isArray(item.translations) && item.translations.length ? item.translations : [...state.order],
         note: item.note || "",
-        tags: Array.isArray(item.tags) ? item.tags : [],
-        isDraft: false
+        tags: Array.isArray(item.tags) ? item.tags : []
       }));
     }
 
     function addCurrentLayoutToList() {
       const draft = getCurrentDraftLayout();
-      state.savedItems.unshift({ ref: draft.ref, translations: [...draft.translations], note: draft.note, tags: [...draft.tags] });
+      const entry = {
+        ref: draft.ref,
+        translations: [...draft.translations],
+        note: draft.note,
+        tags: [...draft.tags]
+      };
+      const isSignedIn = Boolean(state.syncEmail && isValidEmail(state.syncEmail));
+      if (isSignedIn) {
+        state.savedItems.unshift(entry);
+        state.expandedSavedIndex = "saved-0";
+      } else {
+        state.pendingGuestItems.unshift(entry);
+        state.expandedSavedIndex = "guest-0";
+      }
       state.clearedEmptyList = false;
       state.previewOrders = {};
-      state.expandedSavedIndex = "saved-0";
       saveLocal();
       renderSavedItems();
-      if (window.melCloudSync && state.syncEmail) {
+      if (isSignedIn && window.melCloudSync) {
         window.melCloudSync.replaceCloudItems(state.syncEmail);
       }
     }
@@ -443,12 +459,11 @@
     function deleteSavedLayout(layoutId) {
       const layout = getLayoutsToDisplay().find(l => l.id === layoutId);
       if (!layout) return;
-      if (layout.isDraft) {
-        state.clearedEmptyList = true;
+      if (layout.isGuest) {
+        state.pendingGuestItems.splice(layout.index, 1);
         saveLocal();
       } else {
-        state.savedItems.splice(layout.savedIndex, 1);
-        if (state.savedItems.length === 0) state.clearedEmptyList = true;
+        state.savedItems.splice(layout.index, 1);
         saveLocal();
         if (window.melCloudSync && state.syncEmail) window.melCloudSync.replaceCloudItems(state.syncEmail);
       }
@@ -481,13 +496,13 @@
             <div class="grid saved-preview-grid">${previewCards}</div>
             <div class="saved-bottom-actions">
               <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
-              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">Delete</button>
+              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
             </div>
           `;
         }
         const toggleBtnHtml = isExpanded
-          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">Hide This Card Layout</button>`
-          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">Load This Card Layout</button>`;
+          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
+          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
         return `
           <div class="saved-layout-card">
             <div class="saved-meta-line"><span>${escapeHtml(layout.ref)}</span> ${pillsHtml}</div>
@@ -498,7 +513,7 @@
           </div>
         `;
       }).join("") : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
-      out.innerHTML = `<h2>Your Verse Versions</h2>${cardsHtml}`;
+      out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
 
     document.getElementById("lookupBtn").onclick = renderVerses;
@@ -536,6 +551,7 @@
       state.selectedThemes = new Set();
       state.customTags = [];
       state.savedItems = [];
+      state.pendingGuestItems = [];
       state.clearedEmptyList = true;
       state.expandedSavedIndex = null;
       state.previewOrders = {};
@@ -546,7 +562,7 @@
       renderCloudAuthView();
       renderTags();
       renderSavedItems();
-      setCloudStatus("Signed out. Enter an email to sync across devices.");
+      setCloudStatus("Enter an email to sync across devices.");
     };
 
     loadLocal();
@@ -625,7 +641,8 @@
         const existingSnap = await getDoc(docRef);
         const existingData = existingSnap.exists() ? existingSnap.data() : {};
         const existingItems = Array.isArray(existingData.savedItems) ? existingData.savedItems : [];
-        const mergedItems = mergeLayouts(state.savedItems, existingItems);
+        const guestItems = Array.isArray(state.pendingGuestItems) ? state.pendingGuestItems : [];
+        const mergedItems = mergeLayouts([...guestItems, ...state.savedItems], existingItems);
         const mergedCustomTags = [...new Set([...(existingData.customTags || []), ...state.customTags])];
         const currentNote = document.getElementById("noteInput").value.trim() || existingData.studyNotes || "";
         await setDoc(docRef, {
@@ -640,6 +657,7 @@
         const verifiedData = verifySnap.exists() ? verifySnap.data() : {};
         const verifiedItems = Array.isArray(verifiedData.savedItems) ? verifiedData.savedItems : [];
         state.savedItems = verifiedItems;
+        state.pendingGuestItems = [];
         state.clearedEmptyList = verifiedItems.length === 0;
         state.previewOrders = {};
         state.expandedSavedIndex = verifiedItems.length ? "saved-0" : null;
