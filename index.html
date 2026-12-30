@@ -11,79 +11,32 @@
   <!-- Connects the shared stylesheet after fonts load -->
   <link rel="stylesheet" href="./style.css" />
   <style>
-    #save-section .row {
-      width: 100%;
-      margin-top: 0;
-      margin-bottom: 14px;
-    }
-    #listSavedBtn {
-      width: 100%;
-      flex: 1 1 100%;
-      text-align: center;
-      justify-content: center;
-    }
-    .saved-layout-card {
-      border: 1px solid currentColor;
-      border-color: color-mix(in srgb, currentColor 18%, transparent);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .saved-meta-line {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-    }
-    .order-pill {
-      font-size: 0.85em;
-      padding: 2px 8px;
-      border-radius: 6px;
-      opacity: 0.9;
-    }
-    .saved-note-text {
-      margin: 8px 0;
-    }
-    .saved-tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 12px;
-    }
-    .saved-tag-pill {
-      border: 1px solid currentColor;
-      border-color: color-mix(in srgb, currentColor 22%, transparent);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.85em;
-    }
-    .full-action-btn {
-      width: 100%;
-      text-align: center;
-      justify-content: center;
-    }
-    .saved-preview-grid {
-      margin-top: 12px;
-    }
-    .saved-bottom-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    @media (max-width: 640px) {
-      .saved-bottom-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-    footer.app-footer {
-      text-align: left;
-      margin-top: 8px;
-    }
-    footer.app-footer a {
-      text-decoration: none;
-    }
+    #save-section .row { width: 100%; margin-top: 0; margin-bottom: 14px; }
+    #listSavedBtn { width: 100%; flex: 1 1 100%; text-align: center; justify-content: center; }
+    .saved-layout-card { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .saved-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+    .order-pill { font-size: 0.85em; padding: 2px 8px; border-radius: 6px; opacity: 0.9; }
+    .saved-note-text { margin: 8px 0; }
+    .saved-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .saved-tag-pill { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 22%, transparent); border-radius: 999px; padding: 3px 10px; font-size: 0.85em; }
+    .full-action-btn { width: 100%; text-align: center; justify-content: center; }
+    .saved-preview-grid { margin-top: 12px; }
+    .saved-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 640px) { .saved-bottom-actions { grid-template-columns: 1fr; } }
+
+    /* === CLOUD EMAIL SYNC CARD STYLES === */
+    .cloud-sync-box { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; padding: 14px; margin: 14px 0 18px; }
+    .cloud-sync-copy { margin: 0 0 10px; font-size: 0.95em; }
+    .cloud-sync-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    @media (max-width: 640px) { .cloud-sync-controls { grid-template-columns: 1fr; } }
+    .cloud-signed-in-bar { display: flex; flex-direction: column; gap: 10px; }
+    .cloud-signed-in-label { margin: 0; font-size: 0.95em; }
+    .cloud-signed-in-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .cloud-signed-in-actions { grid-template-columns: 1fr; } }
+    .cloud-sync-status { margin: 10px 0 0; font-size: 0.9em; opacity: 0.9; }
+
+    footer.app-footer { text-align: left; margin-top: 8px; }
+    footer.app-footer a { text-decoration: none; }
   </style>
 </head>
 <body>
@@ -133,9 +86,35 @@
 
     <!-- === SAVED SNAPSHOTS === -->
     <section class="panel" id="save-section">
+      <!-- Local save button: saves layouts to browser localStorage and renders below -->
       <div class="row">
         <button id="listSavedBtn" type="button">Add Current Verse Layouts, Notes &amp; Tags Below</button>
       </div>
+
+      <!-- === EMAIL CLOUD SYNC BOX (AUTO-LOAD ON SAVE + SIGNED-IN BAR) === -->
+      <div class="cloud-sync-box" id="cloudSyncBox">
+        <div id="cloudSignedOutView">
+          <p class="cloud-sync-copy">
+            Don't lose your work. Enter your email below to retrieve your progress every time you visit. Plus stay updated on new features, sales and discounts!
+          </p>
+          <div class="cloud-sync-controls">
+            <input id="syncEmailInput" type="email" placeholder="you@example.com" autocomplete="email" />
+            <button id="saveCloudBtn" type="button">Save &amp; Stay Updated</button>
+          </div>
+        </div>
+
+        <div id="cloudSignedInView" class="cloud-signed-in-bar" style="display: none;">
+          <p class="cloud-signed-in-label">Saved under <strong id="signedInEmailLabel"></strong></p>
+          <div class="cloud-signed-in-actions">
+            <button id="saveChangesCloudBtn" type="button">Save Changes</button>
+            <button id="signOutCloudBtn" type="button">Sign Out</button>
+          </div>
+        </div>
+
+        <p class="cloud-sync-status" id="cloudSyncStatus">Local browser saves are active. Enter an email to sync across devices.</p>
+      </div>
+      <!-- === END EMAIL CLOUD SYNC BOX === -->
+
       <div id="savedOutput"></div>
     </section>
     <!-- === END SAVED SNAPSHOTS === -->
@@ -168,7 +147,8 @@
       savedItems: [],
       clearedEmptyList: false,
       expandedSavedIndex: null,
-      previewOrders: {}
+      previewOrders: {},
+      syncEmail: ""
     };
     const bibleCache = {};
     /* === END APP DATA & STATE === */
@@ -181,8 +161,7 @@
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-          else { inQuotes = !inQuotes; }
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else { inQuotes = !inQuotes; }
         } else if (ch === "," && !inQuotes) {
           out.push(cur.trim());
           cur = "";
@@ -193,11 +172,7 @@
       out.push(cur.trim());
       return out;
     }
-
-    function normalizeRef(ref) {
-      return ref.toLowerCase().replace(/\s+/g, " ").trim();
-    }
-
+    function normalizeRef(ref) { return ref.toLowerCase().replace(/\s+/g, " ").trim(); }
     async function loadTranslation(code) {
       if (bibleCache[code]) return bibleCache[code];
       const res = await fetch(`./${code}.csv`);
@@ -222,9 +197,7 @@
           ref = normalizeRef(cols[0]);
           verseText = cols.slice(1).join(", ");
         }
-        if (ref && verseText) {
-          map[ref] = verseText.replace(/^"|"$/g, "");
-        }
+        if (ref && verseText) { map[ref] = verseText.replace(/^"|"$/g, ""); }
       }
       bibleCache[code] = map;
       return map;
@@ -237,14 +210,12 @@
       state.order = state.order.filter(code => checked.includes(code));
       checked.forEach(code => { if (!state.order.includes(code)) state.order.push(code); });
     }
-
     function getColumnsCount(gridEl) {
       const grid = gridEl || document.getElementById("results");
       if (!grid) return 1;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
       return Math.max(1, cols);
     }
-
     function moveCard(index, delta) {
       const target = index + delta;
       if (target < 0 || target >= state.order.length) return;
@@ -253,7 +224,6 @@
       state.order[target] = temp;
       renderVerses();
     }
-
     function buildMoveButtons(index, total, cols, onMoveFnName, extraArg) {
       const buttons = [];
       const row = Math.floor(index / cols);
@@ -261,35 +231,20 @@
       const lastRow = Math.floor((total - 1) / cols);
       const fnName = onMoveFnName || "moveCard";
       const makeCall = delta => extraArg ? `${fnName}('${extraArg}', ${index}, ${delta})` : `${fnName}(${index}, ${delta})`;
-
-      if (index > 0 && col > 0) {
-        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move left">◀</button>`);
-      }
-      if (index < total - 1 && col < cols - 1) {
-        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move right">▶</button>`);
-      }
-      if (row > 0 && index - cols >= 0) {
-        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-cols)}" title="Move up">▲</button>`);
-      }
-      if (row < lastRow && index + cols < total) {
-        buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(cols)}" title="Move down">▼</button>`);
-      }
+      if (index > 0 && col > 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move left">◀</button>`); }
+      if (index < total - 1 && col < cols - 1) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move right">▶</button>`); }
+      if (row > 0 && index - cols >= 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-cols)}" title="Move up">▲</button>`); }
+      if (row < lastRow && index + cols < total) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(cols)}" title="Move down">▼</button>`); }
       if (cols === 1) {
-        if (index > 0) {
-          buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move up">▲</button>`);
-        }
-        if (index < total - 1) {
-          buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move down">▼</button>`);
-        }
+        if (index > 0) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(-1)}" title="Move up">▲</button>`); }
+        if (index < total - 1) { buttons.push(`<button class="move-btn" type="button" onclick="${makeCall(1)}" title="Move down">▼</button>`); }
       }
       return buttons.join("");
     }
-
     function buildVerseCardHtml(code, map, ref, moveButtons) {
       let body = "";
-      if (map && map.__error) {
-        body = map.__error;
-      } else {
+      if (map && map.__error) { body = map.__error; }
+      else {
         const key = normalizeRef(ref);
         const found = map ? map[key] : null;
         body = found ? `"${found}"` : "Verse not found. Check the spelling (example: John 3:16).";
@@ -305,7 +260,6 @@
         </div>
       `;
     }
-
     async function renderVerses() {
       syncOrderWithChecks();
       const ref = document.getElementById("refInput").value.trim() || "John 3:16";
@@ -375,7 +329,6 @@
         container.appendChild(chip);
       });
     }
-
     function addCustomTag() {
       const input = document.getElementById("customTagInput");
       const val = input.value.trim();
@@ -401,7 +354,25 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-
+    function normalizeEmail(raw) {
+      return String(raw || "").trim().toLowerCase();
+    }
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function setCloudStatus(message) {
+      const el = document.getElementById("cloudSyncStatus");
+      if (el) el.textContent = message;
+    }
+    function renderCloudAuthView() {
+      const signedOutView = document.getElementById("cloudSignedOutView");
+      const signedInView = document.getElementById("cloudSignedInView");
+      const label = document.getElementById("signedInEmailLabel");
+      const hasEmail = Boolean(state.syncEmail && isValidEmail(state.syncEmail));
+      if (signedOutView) signedOutView.style.display = hasEmail ? "none" : "block";
+      if (signedInView) signedInView.style.display = hasEmail ? "flex" : "none";
+      if (label) label.textContent = state.syncEmail || "";
+    }
     function saveLocal() {
       const payload = {
         ref: document.getElementById("refInput").value.trim(),
@@ -410,11 +381,11 @@
         themes: [...state.selectedThemes],
         customTags: state.customTags,
         savedItems: state.savedItems,
-        clearedEmptyList: state.clearedEmptyList
+        clearedEmptyList: state.clearedEmptyList,
+        syncEmail: state.syncEmail
       };
       localStorage.setItem("mels_verse_versions_v3", JSON.stringify(payload));
     }
-
     function loadLocal() {
       const raw = localStorage.getItem("mels_verse_versions_v3") || localStorage.getItem("mels_verse_versions_v2");
       if (!raw) return;
@@ -426,33 +397,25 @@
         if (Array.isArray(data.customTags)) state.customTags = data.customTags;
         if (Array.isArray(data.savedItems)) state.savedItems = data.savedItems;
         state.clearedEmptyList = Boolean(data.clearedEmptyList);
+        if (data.syncEmail) {
+          state.syncEmail = normalizeEmail(data.syncEmail);
+          const emailInput = document.getElementById("syncEmailInput");
+          if (emailInput) emailInput.value = state.syncEmail;
+        }
         if (Array.isArray(data.order) && data.order.length) {
           state.order = data.order;
-          document.querySelectorAll("#translationChecks input").forEach(cb => {
-            cb.checked = state.order.includes(cb.value);
-          });
+          document.querySelectorAll("#translationChecks input").forEach(cb => { cb.checked = state.order.includes(cb.value); });
         }
       } catch (_) {}
     }
-
     function getCurrentDraftLayout() {
       const currentRef = document.getElementById("refInput").value.trim() || "John 3:16";
       const currentNote = document.getElementById("noteInput").value.trim();
       const currentTags = [...state.selectedThemes, ...state.customTags];
-      return {
-        id: "draft",
-        ref: currentRef,
-        translations: [...state.order],
-        note: currentNote,
-        tags: currentTags,
-        isDraft: true
-      };
+      return { id: "draft", ref: currentRef, translations: [...state.order], note: currentNote, tags: currentTags, isDraft: true };
     }
-
     function getLayoutsToDisplay() {
-      if (!state.savedItems.length) {
-        return state.clearedEmptyList ? [] : [getCurrentDraftLayout()];
-      }
+      if (!state.savedItems.length) { return state.clearedEmptyList ? [] : [getCurrentDraftLayout()]; }
       return state.savedItems.map((item, idx) => ({
         id: `saved-${idx}`,
         savedIndex: idx,
@@ -463,7 +426,6 @@
         isDraft: false
       }));
     }
-
     function addCurrentLayoutToList() {
       const draft = getCurrentDraftLayout();
       state.savedItems.unshift({
@@ -477,8 +439,10 @@
       state.expandedSavedIndex = "saved-0";
       saveLocal();
       renderSavedItems();
+      if (window.melCloudSync && state.syncEmail) {
+        window.melCloudSync.syncAndLoad(state.syncEmail);
+      }
     }
-
     function toggleSavedLayout(layoutId) {
       if (state.expandedSavedIndex === layoutId) {
         state.expandedSavedIndex = null;
@@ -486,13 +450,10 @@
         state.expandedSavedIndex = layoutId;
         const layouts = getLayoutsToDisplay();
         const found = layouts.find(l => l.id === layoutId);
-        if (found && !state.previewOrders[layoutId]) {
-          state.previewOrders[layoutId] = [...found.translations];
-        }
+        if (found && !state.previewOrders[layoutId]) { state.previewOrders[layoutId] = [...found.translations]; }
       }
       renderSavedItems();
     }
-
     function movePreviewCard(layoutId, index, delta) {
       const order = state.previewOrders[layoutId];
       if (!order) return;
@@ -503,7 +464,6 @@
       order[target] = temp;
       renderSavedItems();
     }
-
     function applyPreviewOrderToTopGrid(layoutId) {
       const layouts = getLayoutsToDisplay();
       const layout = layouts.find(l => l.id === layoutId);
@@ -511,13 +471,10 @@
       const order = state.previewOrders[layoutId] || layout.translations;
       document.getElementById("refInput").value = layout.ref;
       state.order = [...order];
-      document.querySelectorAll("#translationChecks input").forEach(cb => {
-        cb.checked = state.order.includes(cb.value);
-      });
+      document.querySelectorAll("#translationChecks input").forEach(cb => { cb.checked = state.order.includes(cb.value); });
       renderVerses();
       document.getElementById("lookup-section").scrollIntoView({ behavior: "smooth" });
     }
-
     function deleteSavedLayout(layoutId) {
       const layouts = getLayoutsToDisplay();
       const layout = layouts.find(l => l.id === layoutId);
@@ -527,21 +484,20 @@
         saveLocal();
       } else {
         state.savedItems.splice(layout.savedIndex, 1);
-        if (state.savedItems.length === 0) {
-          state.clearedEmptyList = true;
-        }
+        if (state.savedItems.length === 0) { state.clearedEmptyList = true; }
         saveLocal();
+        if (window.melCloudSync && state.syncEmail) {
+          window.melCloudSync.replaceCloudItems(state.syncEmail);
+        }
       }
       state.previewOrders = {};
       state.expandedSavedIndex = null;
       renderSavedItems();
     }
-
     async function renderSavedItems() {
       const out = document.getElementById("savedOutput");
       const layouts = getLayoutsToDisplay();
       const expandedLayout = layouts.find(l => l.id === state.expandedSavedIndex);
-
       const verseMapByCode = {};
       if (expandedLayout) {
         const previewOrder = state.previewOrders[expandedLayout.id] || expandedLayout.translations;
@@ -550,55 +506,42 @@
           catch (err) { verseMapByCode[code] = { __error: err.message }; }
         }
       }
-
       const topCols = getColumnsCount(document.getElementById("results"));
-
-      const cardsHtml = layouts.length
-        ? layouts.map(layout => {
-            const isExpanded = state.expandedSavedIndex === layout.id;
-            const activeOrder = state.previewOrders[layout.id] || layout.translations;
-            const pillsHtml = activeOrder.length
-              ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>`
-              : "";
-            const tagsHtml = layout.tags.length
-              ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>`
-              : "";
-
-            let expandedHtml = "";
-            if (isExpanded) {
-              const previewCards = activeOrder.map((code, idx) => {
-                const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
-                return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
-              }).join("");
-
-              expandedHtml = `
-                <div class="grid saved-preview-grid">${previewCards}</div>
-                <div class="saved-bottom-actions">
-                  <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
-                  <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
-                </div>
-              `;
-            }
-
-            const toggleBtnHtml = isExpanded
-              ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
-              : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
-
-            return `
-              <div class="saved-layout-card">
-                <div class="saved-meta-line">
-                  <span>${escapeHtml(layout.ref)}</span>
-                  ${pillsHtml}
-                </div>
-                <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
-                ${tagsHtml}
-                ${toggleBtnHtml}
-                ${expandedHtml}
-              </div>
-            `;
-          }).join("")
-        : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
-
+      const cardsHtml = layouts.length ? layouts.map(layout => {
+        const isExpanded = state.expandedSavedIndex === layout.id;
+        const activeOrder = state.previewOrders[layout.id] || layout.translations;
+        const pillsHtml = activeOrder.length ? `<span class="order-pill">${activeOrder.map(code => escapeHtml(code)).join(" → ")}</span>` : "";
+        const tagsHtml = layout.tags.length ? `<div class="saved-tag-row">${layout.tags.map(t => `<span class="saved-tag-pill">${escapeHtml(t)}</span>`).join("")}</div>` : "";
+        let expandedHtml = "";
+        if (isExpanded) {
+          const previewCards = activeOrder.map((code, idx) => {
+            const moveButtons = buildMoveButtons(idx, activeOrder.length, topCols, "movePreviewCard", layout.id);
+            return buildVerseCardHtml(code, verseMapByCode[code], layout.ref, moveButtons);
+          }).join("");
+          expandedHtml = `
+            <div class="grid saved-preview-grid">${previewCards}</div>
+            <div class="saved-bottom-actions">
+              <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
+              <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
+            </div>
+          `;
+        }
+        const toggleBtnHtml = isExpanded
+          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
+          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
+        return `
+          <div class="saved-layout-card">
+            <div class="saved-meta-line">
+              <span>${escapeHtml(layout.ref)}</span>
+              ${pillsHtml}
+            </div>
+            <p class="saved-note-text">${layout.note ? escapeHtml(layout.note) : "No note"}</p>
+            ${tagsHtml}
+            ${toggleBtnHtml}
+            ${expandedHtml}
+          </div>
+        `;
+      }).join("") : `<p class="status">No saved layouts yet. Click the button above to add one.</p>`;
       out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
     /* === END LOCAL STORAGE & SAVED LAYOUTS === */
@@ -607,19 +550,207 @@
     document.getElementById("lookupBtn").onclick = renderVerses;
     document.getElementById("refInput").addEventListener("keydown", e => { if (e.key === "Enter") renderVerses(); });
     document.getElementById("translationChecks").onchange = renderVerses;
-    document.getElementById("noteInput").oninput = () => {
-      state.clearedEmptyList = false;
-      saveLocal();
-    };
+    document.getElementById("noteInput").oninput = () => { state.clearedEmptyList = false; saveLocal(); };
     document.getElementById("addTagBtn").onclick = addCustomTag;
     document.getElementById("customTagInput").addEventListener("keydown", e => { if (e.key === "Enter") addCustomTag(); });
     document.getElementById("listSavedBtn").onclick = addCurrentLayoutToList;
     window.addEventListener("resize", () => { if (state.order.length) renderVerses(); });
 
+    // Save & Stay Updated: saves/merges with Firestore and renders saved layouts right away
+    document.getElementById("saveCloudBtn").onclick = async () => {
+      const email = normalizeEmail(document.getElementById("syncEmailInput").value);
+      if (!isValidEmail(email)) {
+        setCloudStatus("Please enter a valid email address first.");
+        return;
+      }
+      state.syncEmail = email;
+      saveLocal();
+      renderCloudAuthView();
+      if (!window.melCloudSync) {
+        setCloudStatus("Cloud sync script is still loading. Try again in a second.");
+        return;
+      }
+      await window.melCloudSync.syncAndLoad(email);
+    };
+
+    // Save Changes: pushes current edits and verifies in Firestore
+    document.getElementById("saveChangesCloudBtn").onclick = async () => {
+      if (!state.syncEmail || !isValidEmail(state.syncEmail)) return;
+      if (!window.melCloudSync) return;
+      await window.melCloudSync.replaceCloudItems(state.syncEmail);
+    };
+
+    // Sign Out: clears active email on this browser without deleting saved layouts
+    document.getElementById("signOutCloudBtn").onclick = () => {
+      const prevEmail = state.syncEmail;
+      state.syncEmail = "";
+      document.getElementById("syncEmailInput").value = "";
+      saveLocal();
+      renderCloudAuthView();
+      setCloudStatus(`Signed out of ${prevEmail}. Your local saves are still here.`);
+    };
+
     loadLocal();
+    renderCloudAuthView();
     renderTags();
     renderVerses();
+    renderSavedItems();
     /* === END EVENT WIRING & INIT === */
   </script>
+
+  <!-- === FIREBASE CLOUD SYNC (MERGE + READ-AFTER-WRITE VERIFY) === -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkT5Ad-YQQsm55tPkTiI5nyzZXkNcCMIA",
+      authDomain: "mels-goods-apps.firebaseapp.com",
+      projectId: "mels-goods-apps",
+      storageBucket: "mels-goods-apps.firebasestorage.app",
+      messagingSenderId: "78151578101",
+      appId: "1:78151578101:web:ac9a0daacc99a22b5830bc",
+      measurementId: "G-JH7XE64LWW"
+    };
+
+    const COLLECTION_NAME = "verse_versions_users";
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function emailToDocId(email) {
+      return encodeURIComponent(normalizeEmail(email));
+    }
+
+    function layoutSignature(item) {
+      const ref = normalizeRef(item && item.ref ? item.ref : "");
+      const translations = Array.isArray(item && item.translations) ? [...item.translations].sort().join(",") : "";
+      const note = String((item && item.note) || "").trim();
+      const tags = Array.isArray(item && item.tags) ? [...item.tags].map(t => String(t).toLowerCase()).sort().join(",") : "";
+      return `${ref}|${translations}|${note}|${tags}`;
+    }
+
+    function mergeLayouts(incomingItems, existingItems) {
+      const seen = new Set();
+      const merged = [];
+      const addUnique = item => {
+        if (!item || !item.ref) return;
+        const sig = layoutSignature(item);
+        if (seen.has(sig)) return;
+        seen.add(sig);
+        merged.push({
+          ref: item.ref,
+          translations: Array.isArray(item.translations) ? item.translations : [],
+          note: item.note || "",
+          tags: Array.isArray(item.tags) ? item.tags : []
+        });
+      };
+      (incomingItems || []).forEach(addUnique);
+      (existingItems || []).forEach(addUnique);
+      return merged;
+    }
+
+    function splitTagsForUi(tags) {
+      const themeSet = new Set();
+      const custom = [];
+      const themeLookup = new Map(THEMES.map(t => [t.toLowerCase(), t]));
+      (tags || []).forEach(tag => {
+        const clean = String(tag || "").trim();
+        if (!clean) return;
+        const matchedTheme = themeLookup.get(clean.toLowerCase());
+        if (matchedTheme) {
+          themeSet.add(matchedTheme);
+        } else if (!custom.some(c => c.toLowerCase() === clean.toLowerCase())) {
+          custom.push(clean);
+        }
+      });
+      return { themeSet, custom };
+    }
+
+    async function syncAndLoad(email) {
+      const cleanEmail = normalizeEmail(email);
+      if (!db || !isValidEmail(cleanEmail)) return;
+
+      setCloudStatus("Saving, merging, and loading your saves...");
+      try {
+        const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
+        const existingSnap = await getDoc(docRef);
+        const existingData = existingSnap.exists() ? existingSnap.data() : {};
+        const existingItems = Array.isArray(existingData.savedItems) ? existingData.savedItems : [];
+
+        const mergedItems = mergeLayouts(state.savedItems, existingItems);
+        const mergedCustomTags = [...new Set([...(existingData.customTags || []), ...state.customTags])];
+        const currentNote = document.getElementById("noteInput").value.trim() || existingData.studyNotes || "";
+
+        await setDoc(docRef, {
+          email: cleanEmail,
+          siteUpdates: true,
+          savedItems: mergedItems,
+          studyNotes: currentNote,
+          customTags: mergedCustomTags,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        const verifySnap = await getDoc(docRef);
+        const verifiedData = verifySnap.exists() ? verifySnap.data() : {};
+        const verifiedItems = Array.isArray(verifiedData.savedItems) ? verifiedData.savedItems : [];
+
+        state.savedItems = verifiedItems;
+        state.clearedEmptyList = verifiedItems.length === 0;
+        state.previewOrders = {};
+        state.expandedSavedIndex = verifiedItems.length ? "saved-0" : null;
+
+        if (typeof verifiedData.studyNotes === "string" && verifiedData.studyNotes.trim()) {
+          document.getElementById("noteInput").value = verifiedData.studyNotes;
+        }
+        const firstTags = verifiedItems[0] && Array.isArray(verifiedItems[0].tags) ? verifiedItems[0].tags : [];
+        const split = splitTagsForUi(firstTags);
+        state.selectedThemes = split.themeSet;
+        state.customTags = [...new Set([...(Array.isArray(verifiedData.customTags) ? verifiedData.customTags : []), ...split.custom])];
+
+        saveLocal();
+        renderCloudAuthView();
+        renderTags();
+        await renderSavedItems();
+        setCloudStatus(`Synced and loaded ${verifiedItems.length} saved layout(s) for ${cleanEmail}.`);
+      } catch (err) {
+        setCloudStatus(`Could not save right now. Please try again. (${err.message || "Firestore check failed"})`);
+      }
+    }
+
+    async function replaceCloudItems(email) {
+      const cleanEmail = normalizeEmail(email);
+      if (!db || !isValidEmail(cleanEmail)) return;
+      setCloudStatus("Saving changes...");
+      try {
+        const docRef = doc(db, COLLECTION_NAME, emailToDocId(cleanEmail));
+        const currentNote = document.getElementById("noteInput").value;
+        await setDoc(docRef, {
+          email: cleanEmail,
+          siteUpdates: true,
+          savedItems: state.savedItems,
+          studyNotes: currentNote,
+          customTags: state.customTags,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        const verifySnap = await getDoc(docRef);
+        const verifiedCount = verifySnap.exists() && Array.isArray(verifySnap.data().savedItems)
+          ? verifySnap.data().savedItems.length
+          : 0;
+        setCloudStatus(`Saved ${verifiedCount} layout(s) under ${cleanEmail}.`);
+      } catch (err) {
+        setCloudStatus(`Could not save right now. Please try again. (${err.message || "Firestore check failed"})`);
+      }
+    }
+
+    window.melCloudSync = { syncCurrentState: syncAndLoad, syncAndLoad, replaceCloudItems };
+  </script>
+  <!-- === END FIREBASE CLOUD SYNC === -->
 </body>
 </html>
