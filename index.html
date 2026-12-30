@@ -76,7 +76,7 @@
     <section class="panel" id="save-section">
       <!-- Row 1: Single primary button -->
       <div class="row">
-        <button id="listSavedBtn" type="button">Add Current Displays, Notes &amp; Tags Below</button>
+        <button id="listSavedBtn" type="button">List Current Verses, Notes &amp; Tags Below</button>
       </div>
 
       <!-- Row 2: Email input + Save & Stay Updated (or compact signed-in bar) + copy below -->
@@ -89,7 +89,7 @@
           <p class="cloud-sync-copy">Don't lose your work. Enter your email to retrieve your progress every time you visit and sync across devices. Plus stay updated on new features and sales!</p>
         </div>
         <div id="cloudSignedInView" class="cloud-signed-in-bar" style="display: none;">
-          <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong> - your progress is saved and synced.</p>
+          <p class="cloud-signed-in-label">Signed in as <strong id="signedInEmailLabel"></strong> your progress is saved and synced.</p>
           <button id="signOutCloudBtn" type="button">Sign Out</button>
         </div>
         <p class="cloud-sync-status" id="cloudSyncStatus" style="display: none;"></p>
@@ -416,11 +416,10 @@
       const isSignedIn = Boolean(state.syncEmail && isValidEmail(state.syncEmail));
       if (isSignedIn) {
         state.savedItems.unshift(entry);
-        state.expandedSavedIndex = "saved-0";
       } else {
         state.pendingGuestItems.unshift(entry);
-        state.expandedSavedIndex = "guest-0";
       }
+      state.expandedSavedIndex = null;
       state.clearedEmptyList = false;
       state.previewOrders = {};
       saveLocal();
@@ -502,14 +501,14 @@
           expandedHtml = `
             <div class="grid saved-preview-grid">${previewCards}</div>
             <div class="saved-bottom-actions">
-              <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply This Card Order to Top Grid</button>
+              <button type="button" class="full-action-btn" onclick="applyPreviewOrderToTopGrid('${layout.id}')">Apply to Top Grid</button>
               <button type="button" class="full-action-btn" onclick="deleteSavedLayout('${layout.id}')">🗑️ Delete</button>
             </div>
           `;
         }
         const toggleBtnHtml = isExpanded
-          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Card Layout</button>`
-          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Card Layout</button>`;
+          ? `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">▴ Hide This Verse Versions</button>`
+          : `<button type="button" class="full-action-btn" onclick="toggleSavedLayout('${layout.id}')">↩ Load This Verse Versions</button>`;
         return `
           <div class="saved-layout-card">
             <div class="saved-meta-line"><span>${escapeHtml(layout.ref)}</span> ${pillsHtml}</div>
@@ -519,7 +518,7 @@
             ${expandedHtml}
           </div>
         `;
-      }).join("") : `<p class="status">No displays, notes, or tags saved yet. Use the button above to add them.</p>`;
+      }).join("") : `<p class="status">No verses, notes or tags listed below. Use the button above to list them.</p>`;
       out.innerHTML = `<h2>📌 Your Verse Versions</h2>${cardsHtml}`;
     }
 
@@ -667,7 +666,7 @@
         state.pendingGuestItems = [];
         state.clearedEmptyList = verifiedItems.length === 0;
         state.previewOrders = {};
-        state.expandedSavedIndex = verifiedItems.length ? "saved-0" : null;
+        state.expandedSavedIndex = null;
         if (typeof verifiedData.studyNotes === "string" && verifiedData.studyNotes.trim()) {
           document.getElementById("noteInput").value = verifiedData.studyNotes;
         }
